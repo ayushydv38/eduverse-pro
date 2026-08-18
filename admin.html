@@ -774,7 +774,8 @@
                         <label>Video URL</label>
                         <input type="text" id="newLectureUrl" placeholder="YouTube or MP4 link" />
                     </div>
-                    <button class="btn-submit" onclick="addLecture()"><i class="fas fa-plus"></i> Add Lecture</button>
+                    <button class="btn-submit" id="lectureSubmitBtn" onclick="addLecture()"><i class="fas fa-plus"></i> Add Lecture</button>
+                    <button class="btn-delete-notif" id="lectureCancelBtn" onclick="cancelEditLecture()" style="display:none;margin-top:8px;"><i class="fas fa-times"></i> Cancel Edit</button>
                 </div>
                 <div class="panel-card">
                     <h3><i class="fas fa-list"></i> Lectures <span id="lectureCount" style="font-size:0.7rem;color:var(--text-secondary);font-weight:400;"></span></h3>
@@ -804,7 +805,8 @@
                         <label>PDF URL</label>
                         <input type="text" id="newPdfUrl" placeholder="https://example.com/notes.pdf" />
                     </div>
-                    <button class="btn-submit" onclick="addPdf()"><i class="fas fa-plus"></i> Add PDF</button>
+                    <button class="btn-submit" id="pdfSubmitBtn" onclick="addPdf()"><i class="fas fa-plus"></i> Add PDF</button>
+                    <button class="btn-delete-notif" id="pdfCancelBtn" onclick="cancelEditPdf()" style="display:none;margin-top:8px;"><i class="fas fa-times"></i> Cancel Edit</button>
                 </div>
                 <div class="panel-card">
                     <h3><i class="fas fa-list"></i> PDFs <span id="pdfCount" style="font-size:0.7rem;color:var(--text-secondary);font-weight:400;"></span></h3>
@@ -1536,6 +1538,8 @@
         }
 
         // ─── Lecture CRUD ──────────────────────────────────────────
+        let editingLectureId = null;
+
         function addLecture() {
             const batchId = document.getElementById('lectureBatch').value;
             const chapterId = document.getElementById('lectureChapter').value;
@@ -1550,6 +1554,21 @@
             const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
             if (!folder) { showToast('⚠️ Chapter not found!', 1500); return; }
             if (!folder.lectures) folder.lectures = [];
+
+            if (editingLectureId) {
+                const lec = folder.lectures.find(l => l.id === editingLectureId);
+                if (lec) {
+                    lec.name = name;
+                    lec.url = urlInput.value.trim();
+                }
+                cancelEditLecture();
+                saveData();
+                renderLectureList();
+                renderChapterList();
+                showToast(`✏️ Lecture "${name}" updated!`, 1500);
+                return;
+            }
+
             folder.lectures.push({
                 id: 'lec_' + Date.now(),
                 name,
@@ -1564,11 +1583,45 @@
             showToast(`✅ Lecture "${name}" added!`, 1500);
         }
 
+        function editLecture(batchId, chapterId, lectureId) {
+            const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
+            const lec = folder?.lectures.find(l => l.id === lectureId);
+            if (!lec) { showToast('⚠️ Lecture not found!', 1500); return; }
+
+            document.querySelector('.tab[data-tab="content"]').click();
+            switchContentSubtab('lectures');
+
+            document.getElementById('lectureBatch').value = batchId;
+            populateChapterSelect(batchId, 'lectureChapter');
+            document.getElementById('lectureChapter').value = chapterId;
+            document.getElementById('newLectureName').value = lec.name;
+            document.getElementById('newLectureUrl').value = lec.url || '';
+
+            editingLectureId = lectureId;
+            const btn = document.getElementById('lectureSubmitBtn');
+            btn.innerHTML = '<i class="fas fa-save"></i> Update Lecture';
+            document.getElementById('lectureCancelBtn').style.display = 'inline-flex';
+
+            renderLectureList();
+            showToast(`✏️ Editing "${lec.name}"`, 1500);
+        }
+
+        function cancelEditLecture() {
+            editingLectureId = null;
+            document.getElementById('newLectureName').value = '';
+            document.getElementById('newLectureUrl').value = '';
+            const btn = document.getElementById('lectureSubmitBtn');
+            btn.innerHTML = '<i class="fas fa-plus"></i> Add Lecture';
+            document.getElementById('lectureCancelBtn').style.display = 'none';
+            renderLectureList();
+        }
+
         function deleteLecture(batchId, chapterId, lectureId) {
             if (!confirm('Delete this lecture?')) return;
             const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
             if (!folder) return;
             folder.lectures = (folder.lectures || []).filter(l => l.id !== lectureId);
+            if (editingLectureId === lectureId) cancelEditLecture();
             saveData();
             renderLectureList();
             renderChapterList();
@@ -1603,6 +1656,7 @@
                         <div class="meta">${l.url || 'No URL set'}</div>
                     </div>
                     <div class="actions">
+                        <button onclick="editLecture('${batchId}','${chapterId}','${l.id}')" class="btn-warning"><i class="fas fa-pen"></i> Edit</button>
                         <button onclick="deleteLecture('${batchId}','${chapterId}','${l.id}')" class="btn-delete-notif"><i class="fas fa-trash"></i> Delete</button>
                     </div>
                 </div>
@@ -1610,6 +1664,8 @@
         }
 
         // ─── PDF CRUD ──────────────────────────────────────────
+        let editingPdfId = null;
+
         function addPdf() {
             const batchId = document.getElementById('pdfBatch').value;
             const chapterId = document.getElementById('pdfChapter').value;
@@ -1624,6 +1680,21 @@
             const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
             if (!folder) { showToast('⚠️ Chapter not found!', 1500); return; }
             if (!folder.pdfs) folder.pdfs = [];
+
+            if (editingPdfId) {
+                const pdf = folder.pdfs.find(p => p.id === editingPdfId);
+                if (pdf) {
+                    pdf.name = name;
+                    pdf.url = urlInput.value.trim();
+                }
+                cancelEditPdf();
+                saveData();
+                renderPdfList();
+                renderChapterList();
+                showToast(`✏️ PDF "${name}" updated!`, 1500);
+                return;
+            }
+
             folder.pdfs.push({
                 id: 'pdf_' + Date.now(),
                 name,
@@ -1638,11 +1709,45 @@
             showToast(`✅ PDF "${name}" added!`, 1500);
         }
 
+        function editPdf(batchId, chapterId, pdfId) {
+            const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
+            const pdf = folder?.pdfs.find(p => p.id === pdfId);
+            if (!pdf) { showToast('⚠️ PDF not found!', 1500); return; }
+
+            document.querySelector('.tab[data-tab="content"]').click();
+            switchContentSubtab('pdfs');
+
+            document.getElementById('pdfBatch').value = batchId;
+            populateChapterSelect(batchId, 'pdfChapter');
+            document.getElementById('pdfChapter').value = chapterId;
+            document.getElementById('newPdfName').value = pdf.name;
+            document.getElementById('newPdfUrl').value = pdf.url || '';
+
+            editingPdfId = pdfId;
+            const btn = document.getElementById('pdfSubmitBtn');
+            btn.innerHTML = '<i class="fas fa-save"></i> Update PDF';
+            document.getElementById('pdfCancelBtn').style.display = 'inline-flex';
+
+            renderPdfList();
+            showToast(`✏️ Editing "${pdf.name}"`, 1500);
+        }
+
+        function cancelEditPdf() {
+            editingPdfId = null;
+            document.getElementById('newPdfName').value = '';
+            document.getElementById('newPdfUrl').value = '';
+            const btn = document.getElementById('pdfSubmitBtn');
+            btn.innerHTML = '<i class="fas fa-plus"></i> Add PDF';
+            document.getElementById('pdfCancelBtn').style.display = 'none';
+            renderPdfList();
+        }
+
         function deletePdf(batchId, chapterId, pdfId) {
             if (!confirm('Delete this PDF?')) return;
             const folder = (COURSE_CONTENT[batchId]?.folders || []).find(f => f.id === chapterId);
             if (!folder) return;
             folder.pdfs = (folder.pdfs || []).filter(p => p.id !== pdfId);
+            if (editingPdfId === pdfId) cancelEditPdf();
             saveData();
             renderPdfList();
             renderChapterList();
@@ -1677,6 +1782,7 @@
                         <div class="meta">${p.url || 'No URL set'}</div>
                     </div>
                     <div class="actions">
+                        <button onclick="editPdf('${batchId}','${chapterId}','${p.id}')" class="btn-warning"><i class="fas fa-pen"></i> Edit</button>
                         <button onclick="deletePdf('${batchId}','${chapterId}','${p.id}')" class="btn-delete-notif"><i class="fas fa-trash"></i> Delete</button>
                     </div>
                 </div>
