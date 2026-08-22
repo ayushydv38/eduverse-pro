@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EduVerse · Learn</title>
+    <title>EdVora · Learn</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <style>
@@ -1761,11 +1761,11 @@
     <!-- ─── SPLASH ─── -->
     <div id="splash">
         <div class="logo-wrapper">
-            <div class="logo-text">Edu<span>Verse</span></div>
+            <div class="logo-text">Ed<span>Vora</span></div>
         </div>
         <div class="tagline">LEARN · GROW · SUCCEED</div>
         <div class="loader-ring"></div>
-        <div class="footer-splash">© 2026 EduVerse. ALL RIGHTS RESERVED.</div>
+        <div class="footer-splash">© 2026 EdVora. ALL RIGHTS RESERVED.</div>
     </div>
 
     <!-- ─── TOAST ─── -->
@@ -1774,7 +1774,7 @@
     <!-- ─── WELCOME / REGISTRATION MODAL (first visit only) ─── -->
     <div class="welcome-modal" id="welcomeModal">
         <div class="modal-content">
-            <h3>👋 Welcome to EduVerse!</h3>
+            <h3>👋 Welcome to EdVora!</h3>
             <p>Tell us a bit about yourself so we can personalize your learning experience.</p>
             <div class="form-group">
                 <label>Your Name</label>
@@ -1807,7 +1807,7 @@
         <!-- HEADER -->
         <header class="glass-header">
             <div class="brand" id="brandHome">
-                <i class="fas fa-graduation-cap"></i><span class="brand-text">Edu<span>Verse</span></span>
+                <i class="fas fa-graduation-cap"></i><span class="brand-text">Ed<span>Vora</span></span>
             </div>
             <div style="display:flex;align-items:center;gap:12px;">
                 <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> Back</button>
@@ -1936,7 +1936,7 @@
     <div class="player-view" id="playerView">
         <div class="player-top">
             <button class="back-btn-player" onclick="closePlayer()"><i class="fas fa-arrow-left"></i> Back</button>
-            <div class="player-brand"><i class="fas fa-graduation-cap"></i><span class="brand-text">Edu<span>Verse</span></span></div>
+            <div class="player-brand"><i class="fas fa-graduation-cap"></i><span class="brand-text">Ed<span>Vora</span></span></div>
         </div>
         <div class="v-yt-wrap" id="v-yt-wrap">
             <iframe id="v-yt-iframe" allowfullscreen allow="autoplay; encrypted-media; fullscreen" src=""></iframe>
@@ -1986,7 +1986,7 @@
     <div class="pdf-viewer-view" id="pdfViewer">
         <div class="player-top">
             <button class="back-btn-player" onclick="closePdfViewer()"><i class="fas fa-arrow-left"></i> Back</button>
-            <div class="player-brand"><i class="fas fa-graduation-cap"></i><span class="brand-text">Edu<span>Verse</span></span> PDF</div>
+            <div class="player-brand"><i class="fas fa-graduation-cap"></i><span class="brand-text">Ed<span>Vora</span></span> PDF</div>
         </div>
         <div class="pdf-container">
             <div id="pdfPlaceholder" class="pdf-placeholder">
@@ -1998,76 +1998,35 @@
         </div>
     </div>
 
+    <!-- ─── FIREBASE (Realtime Database) — must use the SAME config as admin.html ───
+         Paste the exact same config object you used in admin.html here. -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDeUgZKXgCy-U-ptQPq6o3eTv26eSNS_aM",
+            authDomain: "edvora-41bf4.firebaseapp.com",
+            databaseURL: "https://edvora-41bf4-default-rtdb.firebaseio.com",
+            projectId: "edvora-41bf4",
+            storageBucket: "edvora-41bf4.firebasestorage.app",
+            messagingSenderId: "95314232717",
+            appId: "1:95314232717:web:bbe20ab42d83e65dcc29c4"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const fbdb = firebase.database();
+        const fbauth = firebase.auth();
+    </script>
+
     <script>
         // ═══════════════════════════════════════════════════════════════
         //  DATA
         // ═══════════════════════════════════════════════════════════════
 
-        const DEFAULT_INSTITUTES = [
-            { id: 'kgs', icon: '🏛️', name: 'Khan Global Studies', subtitle: 'UPSC · STATE PCS · SSC', desc: 'Khan Sir ki structured live aur recorded classes — UPSC, State PCS, SSC, Banking, Railway aur Defence exams ke...',
-                tag: 'UPSC · PCS · SSC', logo: '', status: 'active' },
-            { id: 'rwa', icon: '🛡️', name: 'Rozgar With Ankit', subtitle: 'DEFENCE · POLICE · SSC GD',
-                desc: 'Ankit Bhati Sir ki team dwara Airforce, NDA, Navy, CAPF, Delhi Police aur SSC GD jaise exams ke liye sasti live...',
-                tag: 'Defence · Police', logo: '', status: 'active' },
-            { id: 'studyiq', icon: '📘', name: 'StudyIQ', subtitle: 'UPSC · STATE PSC · JUDICIARY',
-                desc: 'UPSC Civil Services, State PSC aur Judiciary exams ke liye expert-led bilingual courses, daily current affairs aur...',
-                tag: 'UPSC · Judiciary', logo: '', status: 'active' },
-            { id: 'selectionway', icon: '🚂', name: 'SelectionWay', subtitle: 'SSC · RAILWAY · BANKING',
-                desc: 'Gagan Sir ki SSC, RRB aur banking exams ke liye live/recorded classes, real exam-jaisa mock test interfac...',
-                tag: 'SSC · Railway · Banking', logo: '', status: 'active' },
-            { id: 'nexttoppers', icon: '🎯', name: 'Next Toppers', subtitle: 'CBSE · CLASS 9-12',
-                desc: 'Shobhit Nirwan, Prashant Kirad aur Digraj Singh Rajput jaise educators ki CBSE Class 9-12 ke liye concept-base...',
-                tag: 'CBSE 9-12', logo: '', status: 'active' }
-        ];
-
-        const DEFAULT_BATCHES = {
-            nexttoppers: [
-                { id: 'class12', name: 'Class 12th', meta: 'CBSE · Science & Commerce', price: { original: 1499,
-                        discounted: 999 }, isFree: false, badge: '₹999/-', image: '', overview: '', overviewData: '',
-                    status: 'active', order: 0 },
-                { id: 'cuet2026', name: 'CUET 2026 Humanities', meta: 'CUET (Humanities)', price: null, isFree: true,
-                    badge: 'FREE', image: '', overview: '', overviewData: '', status: 'active', order: 1 },
-                { id: 'class8to12', name: 'Class 8th to 12th', meta: 'Olympiad · IOQM CRASH COURSE',
-                    price: { original: 2999, discounted: 2499 }, isFree: false, badge: '₹2499/-', image: '',
-                    overview: '', overviewData: '', status: 'active', order: 2 },
-                { id: 'ioqm', name: 'IOQM - CRASH COURSE', meta: 'Olympiad', price: null, isFree: true, badge: 'FREE',
-                    image: '', overview: '', overviewData: '', status: 'active', order: 3 }
-            ],
-            kgs: [
-                { id: 'upsc2026', name: 'UPSC Prelims 2026', meta: 'GS + CSAT', price: { original: 2999,
-                        discounted: 1999 }, isFree: false, badge: '₹1999/-', image: '', overview: '',
-                    overviewData: '', status: 'active', order: 0 },
-                { id: 'ssc2026', name: 'SSC CGL 2026', meta: 'Tier 1 + Tier 2', price: null, isFree: true,
-                    badge: 'FREE', image: '', overview: '', overviewData: '', status: 'active', order: 1 }
-            ],
-            rwa: [
-                { id: 'defence2026', name: 'Defence Exam 2026', meta: 'Airforce · NDA · Navy', price: null,
-                    isFree: true, badge: 'FREE', image: '', overview: '', overviewData: '', status: 'active',
-                    order: 0 },
-                { id: 'police2026', name: 'Delhi Police 2026', meta: 'Constable · SI', price: { original: 999,
-                        discounted: 499 }, isFree: false, badge: '₹499/-', image: '', overview: '',
-                    overviewData: '', status: 'active', order: 1 }
-            ],
-            studyiq: [
-                { id: 'upsc2027', name: 'UPSC 2027 Foundation', meta: 'Comprehensive Course', price: { original: 4999,
-                        discounted: 3499 }, isFree: false, badge: '₹3499/-', image: '', overview: '',
-                    overviewData: '', status: 'active', order: 0 },
-                { id: 'judiciary2026', name: 'Judiciary 2026', meta: 'PCS J · Civil Judge', price: null,
-                    isFree: true, badge: 'FREE', image: '', overview: '', overviewData: '', status: 'active',
-                    order: 1 }
-            ],
-            selectionway: [
-                { id: 'ssc2027', name: 'SSC 2027 Batch', meta: 'CGL · CHSL · MTS', price: { original: 1999,
-                        discounted: 1299 }, isFree: false, badge: '₹1299/-', image: '', overview: '',
-                    overviewData: '', status: 'active', order: 0 },
-                { id: 'banking2026', name: 'Banking 2026', meta: 'IBPS · SBI · RRB', price: null, isFree: true,
-                    badge: 'FREE', image: '', overview: '', overviewData: '', status: 'active', order: 1 }
-            ]
-        };
-
         // ─── SAMPLE CONTENT DATA ──────────────────────────────────
         let INSTITUTES = [];
         let BATCHES = {};
+        let LIVE_CONTENT = {};
         let enrolledBatches = [];
         let notifications = [];
         let currentUser = null;
@@ -2345,13 +2304,36 @@
             document.addEventListener('touchend', () => dragging = false);
         }
 
+        // ─── PDF rendering inside the wrapped Android APK ───
+        // The APK's Java code appends " WhiteApp/1.0" to the WebView's user-agent
+        // (see MainActivity.java → setupWebView()). Android's system WebView has
+        // NO built-in PDF renderer (unlike desktop/mobile Chrome), so a raw PDF
+        // URL loaded directly into an <iframe> shows blank inside the app.
+        // We detect that specific environment and route PDFs through a proper
+        // online viewer instead. Everywhere else (GitHub Pages, normal Chrome,
+        // desktop browsers) keeps using the native, faster direct PDF rendering.
+        const PDF_VIEWER_ENGINE = 'google'; // 'google' or 'mozilla'
+
+        function isWrappedApk() {
+            return /WhiteApp/i.test(navigator.userAgent);
+        }
+
+        function getPdfViewUrl(pdfUrl) {
+            if (!pdfUrl) return pdfUrl;
+            if (!isWrappedApk()) return pdfUrl; // normal browser — native PDF rendering
+            if (PDF_VIEWER_ENGINE === 'mozilla') {
+                return 'https://mozilla.github.io/pdf.js/web/viewer.html?file=' + encodeURIComponent(pdfUrl);
+            }
+            return 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(pdfUrl);
+        }
+
         function openPdfViewer(pdfUrl) {
             const viewer = document.getElementById('pdfViewer');
             const frame = document.getElementById('pdfFrame');
             const placeholder = document.getElementById('pdfPlaceholder');
 
             if (pdfUrl && pdfUrl.trim() !== '') {
-                frame.src = pdfUrl;
+                frame.src = getPdfViewUrl(pdfUrl.trim());
                 frame.style.display = 'block';
                 placeholder.style.display = 'none';
             } else {
@@ -2377,61 +2359,88 @@
         //  LOAD / SAVE
         // ═══════════════════════════════════════════════════════════════
 
+        // ═══════════════════════════════════════════════════════════════
+        //  FIREBASE REALTIME SYNC — reads live data admin has published
+        // ═══════════════════════════════════════════════════════════════
+
+        function initFirebaseSync() {
+            fbdb.ref('institutes').on('value', snap => {
+                const val = snap.val();
+                INSTITUTES = Array.isArray(val) ? val : (val ? Object.values(val) : []);
+                renderInstitutes(getActiveInstitutes());
+                updateStats();
+                // If currently browsing this institute's batches, refresh that screen too
+                if (currentInstitute && document.getElementById('batchesView').classList.contains('active')) {
+                    openInstitute(currentInstitute);
+                }
+            });
+
+            fbdb.ref('batches').on('value', snap => {
+                BATCHES = snap.val() || {};
+                renderInstitutes(getActiveInstitutes());
+                if (currentInstitute && document.getElementById('batchesView').classList.contains('active')) {
+                    openInstitute(currentInstitute);
+                }
+            });
+
+            fbdb.ref('content').on('value', snap => {
+                LIVE_CONTENT = snap.val() || {};
+            });
+
+            fbdb.ref('notifications').on('value', snap => {
+                const val = snap.val() || {};
+                notifications = Object.keys(val).map(k => val[k]).sort((a, b) => (b.id || 0) - (a.id || 0));
+                updateNotifDot();
+            });
+        }
+
         function loadData() {
-            try {
-                const saved = localStorage.getItem('eduverse_institutes');
-                INSTITUTES = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_INSTITUTES));
-                if (!INSTITUTES || INSTITUTES.length === 0) INSTITUTES = JSON.parse(JSON.stringify(DEFAULT_INSTITUTES));
-            } catch (e) { INSTITUTES = JSON.parse(JSON.stringify(DEFAULT_INSTITUTES)); }
-
-            try {
-                const saved = localStorage.getItem('eduverse_batches');
-                BATCHES = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_BATCHES));
-                if (!BATCHES || Object.keys(BATCHES).length === 0) BATCHES = JSON.parse(JSON.stringify(DEFAULT_BATCHES));
-            } catch (e) { BATCHES = JSON.parse(JSON.stringify(DEFAULT_BATCHES)); }
-
             try {
                 const saved = localStorage.getItem('eduverse_enrolled');
                 enrolledBatches = saved ? JSON.parse(saved) : [];
                 if (!Array.isArray(enrolledBatches)) enrolledBatches = [];
             } catch (e) { enrolledBatches = []; }
 
-            try {
-                const saved = localStorage.getItem('eduverse_notifications');
-                notifications = saved ? JSON.parse(saved) : [];
-                if (!Array.isArray(notifications)) notifications = [];
-            } catch (e) { notifications = []; }
+            initFirebaseSync();
         }
 
         function saveData() {
-            localStorage.setItem('eduverse_institutes', JSON.stringify(INSTITUTES));
-            localStorage.setItem('eduverse_batches', JSON.stringify(BATCHES));
+            // Institutes/batches/content are managed from the Admin Panel only.
+            // This device only ever needs to persist its own local enrollment cache.
             localStorage.setItem('eduverse_enrolled', JSON.stringify(enrolledBatches));
-            localStorage.setItem('eduverse_notifications', JSON.stringify(notifications));
         }
 
         // ═══════════════════════════════════════════════════════════════
         //  USER IDENTITY (shows up in Admin Panel → Students tab)
         // ═══════════════════════════════════════════════════════════════
+        // Each visitor is signed in anonymously via Firebase Auth so their
+        // device gets a real, secure Firebase UID. Security rules only allow
+        // a student to read/write their OWN students/{uid} record — this UID
+        // is what makes that possible (self-generated random IDs couldn't be
+        // verified/protected by the database rules).
 
-        function getStudentsList() {
-            try {
-                const list = JSON.parse(localStorage.getItem('eduverse_students') || '[]');
-                return Array.isArray(list) ? list : [];
-            } catch (e) { return []; }
+        let firebaseUid = null;
+        let firebaseReady = false;
+        const firebaseReadyCallbacks = [];
+
+        function onFirebaseReady(cb) {
+            if (firebaseReady) cb();
+            else firebaseReadyCallbacks.push(cb);
         }
 
-        function saveStudentsList(list) {
-            localStorage.setItem('eduverse_students', JSON.stringify(list));
-        }
+        fbauth.onAuthStateChanged(user => {
+            if (user) {
+                firebaseUid = user.uid;
+                firebaseReady = true;
+                firebaseReadyCallbacks.splice(0).forEach(cb => cb());
+            }
+        });
+
+        fbauth.signInAnonymously().catch(err => console.error('Anonymous sign-in failed:', err));
 
         function syncCurrentUserToStudentsList() {
-            if (!currentUser) return;
-            const list = getStudentsList();
-            const idx = list.findIndex(s => s.id === currentUser.id);
-            if (idx > -1) list[idx] = currentUser;
-            else list.push(currentUser);
-            saveStudentsList(list);
+            if (!currentUser || !currentUser.id) return;
+            fbdb.ref('students/' + currentUser.id).set(currentUser);
         }
 
         function loadCurrentUser() {
@@ -2439,6 +2448,15 @@
                 const saved = localStorage.getItem('eduverse_current_user');
                 currentUser = saved ? JSON.parse(saved) : null;
             } catch (e) { currentUser = null; }
+
+            // Keep the profile's id in sync with this device's real Firebase UID —
+            // required so the security rules (auth.uid === $uid) allow this device
+            // to read/write its own record.
+            if (currentUser && firebaseUid && currentUser.id !== firebaseUid) {
+                currentUser.id = firebaseUid;
+                saveCurrentUser();
+                syncCurrentUserToStudentsList();
+            }
         }
 
         function saveCurrentUser() {
@@ -2446,10 +2464,12 @@
         }
 
         function ensureUserRegistered() {
-            loadCurrentUser();
-            if (!currentUser) {
-                document.getElementById('welcomeModal').classList.add('open');
-            }
+            onFirebaseReady(() => {
+                loadCurrentUser();
+                if (!currentUser) {
+                    document.getElementById('welcomeModal').classList.add('open');
+                }
+            });
         }
 
         document.getElementById('welcomeSubmit').addEventListener('click', () => {
@@ -2457,9 +2477,10 @@
             const phone = document.getElementById('welcomePhone').value.trim();
             if (!name) { showToast('⚠️ Please enter your name!', 1800); return; }
             if (!phone) { showToast('⚠️ Please enter your phone number!', 1800); return; }
+            if (!firebaseUid) { showToast('⚠️ Still connecting, try again in a moment!', 2000); return; }
 
             currentUser = {
-                id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                id: firebaseUid,
                 name,
                 phone,
                 joinedAt: new Date().toLocaleString(),
@@ -2603,7 +2624,7 @@
             currentBatch = null;
             renderInstitutes(getActiveInstitutes());
             updateStats();
-            showToast('🏠 Welcome back to EduVerse!', 2000);
+            showToast('🏠 Welcome back to EdVora!', 2000);
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -2912,15 +2933,12 @@
         }
 
         function getCourseData(batchId, batchData) {
-            // ─── Content ONLY comes from what Admin has added (fully editable, no hardcoded demo data) ───
+            // ─── Content ONLY comes from what Admin has added, synced live via Firebase ───
             let contentData = null;
-            try {
-                const savedContent = JSON.parse(localStorage.getItem('eduverse_content') || '{}');
-                const batchContent = savedContent[batchId];
-                if (batchContent && Array.isArray(batchContent.folders)) {
-                    contentData = batchContent;
-                }
-            } catch (e) { contentData = null; }
+            const batchContent = LIVE_CONTENT[batchId];
+            if (batchContent && Array.isArray(batchContent.folders)) {
+                contentData = batchContent;
+            }
 
             if (!contentData) {
                 contentData = { folders: [] };
@@ -3176,7 +3194,7 @@
         updateStats();
         showView('home');
 
-        console.log('🚀 EduVerse User Side loaded!');
+        console.log('🚀 EdVora User Side loaded!');
         console.log('✅ OVERVIEW TAB - ONLY overview content (NO folders)');
         console.log('✅ CONTENT TAB - ONLY folders (NO overview)');
         console.log('📁 Click folder → Subfolder page with Lectures & PDFs');
