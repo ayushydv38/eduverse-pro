@@ -276,6 +276,20 @@
             color: var(--text);
             transform: scale(1.05);
         }
+        .chat-live-dot {
+            width: 10px;
+            height: 10px;
+            background: #34d399;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 rgba(52, 211, 153, 0.6);
+            animation: chatBlink 1.5s ease-in-out infinite;
+        }
+        @keyframes chatBlink {
+            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+            70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
         .notif-btn .dot {
             position: absolute;
             top: 6px;
@@ -845,6 +859,23 @@
             outline: none;
             border-color: var(--primary);
         }
+        .welcome-modal .form-group input.invalid { border-color: #f87171; }
+        .field-error {
+            color: #f87171;
+            font-size: 0.72rem;
+            margin-top: 4px;
+            min-height: 14px;
+        }
+        .wait-spinner {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto;
+            border: 4px solid var(--glass-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
         .welcome-modal .btn-get-started {
             width: 100%;
             padding: 13px;
@@ -1779,12 +1810,28 @@
             <div class="form-group">
                 <label>Your Name</label>
                 <input type="text" id="welcomeName" placeholder="e.g., Rahul Sharma" />
+                <div class="field-error" id="welcomeNameError"></div>
             </div>
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="tel" id="welcomePhone" placeholder="e.g., 9876543210" />
+                <input type="tel" id="welcomePhone" placeholder="e.g., 9876543210" maxlength="10" inputmode="numeric" />
+                <div class="field-error" id="welcomePhoneError"></div>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="welcomeEmail" placeholder="e.g., rahul@example.com" />
+                <div class="field-error" id="welcomeEmailError"></div>
             </div>
             <button class="btn-get-started" id="welcomeSubmit"><i class="fas fa-arrow-right"></i> Get Started</button>
+        </div>
+    </div>
+
+    <!-- ─── APPROVAL WAITING SCREEN ─── -->
+    <div class="welcome-modal" id="approvalWaitModal">
+        <div class="modal-content" style="text-align:center;">
+            <div class="wait-spinner"></div>
+            <h3 style="margin-top:18px;">⏳ Almost there...</h3>
+            <p>Your account is being reviewed by the admin. This usually takes just a moment — the page will unlock automatically once approved.</p>
         </div>
     </div>
 
@@ -1814,6 +1861,9 @@
                 <div class="header-actions">
                     <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme">
                         <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button class="notif-btn" id="dashboardBtn">
+                        <i class="fas fa-user"></i>
                     </button>
                     <button class="notif-btn" id="notifBtn">
                         <i class="fas fa-bell"></i>
@@ -1870,6 +1920,28 @@
         <!-- NOTIFICATIONS -->
         <div class="view" id="notifView">
             <div id="notifContainer"></div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="view" id="dashboardView">
+            <div id="dashboardContainer"></div>
+        </div>
+
+        <!-- LIVE CHAT -->
+        <div class="view" id="chatView">
+            <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius);max-width:600px;margin:0 auto;display:flex;flex-direction:column;height:70vh;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);">
+                    <h3 style="font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;">
+                        <span class="chat-live-dot"></span> Live Chat
+                    </h3>
+                    <button onclick="goHome()" style="background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-secondary);padding:4px 16px;border-radius:40px;font-size:0.7rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="chatMessages" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;"></div>
+                <div style="display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--border);">
+                    <input type="text" id="chatInput" placeholder="Type a message..." style="flex:1;padding:11px 14px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:40px;color:var(--text);font-size:0.85rem;" />
+                    <button id="chatSendBtn" style="background:var(--primary);color:#fff;border:none;width:42px;height:42px;border-radius:50%;cursor:pointer;flex-shrink:0;"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
         </div>
 
         <!-- ─── COURSE ─── -->
@@ -1987,6 +2059,9 @@
         <div class="player-top">
             <button class="back-btn-player" onclick="closePdfViewer()"><i class="fas fa-arrow-left"></i> Back</button>
             <div class="player-brand"><i class="fas fa-graduation-cap"></i><span class="brand-text">Ed<span>Vora</span></span> PDF</div>
+            <button id="pdfDownloadBtn" title="Download PDF" style="margin-left:auto;background:var(--primary);border:none;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;">
+                <i class="fas fa-download"></i>
+            </button>
         </div>
         <div class="pdf-container">
             <div id="pdfPlaceholder" class="pdf-placeholder">
@@ -2005,13 +2080,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyDeUgZKXgCy-U-ptQPq6o3eTv26eSNS_aM",
-            authDomain: "edvora-41bf4.firebaseapp.com",
-            databaseURL: "https://edvora-41bf4-default-rtdb.firebaseio.com",
-            projectId: "edvora-41bf4",
-            storageBucket: "edvora-41bf4.firebasestorage.app",
-            messagingSenderId: "95314232717",
-            appId: "1:95314232717:web:bbe20ab42d83e65dcc29c4"
+            apiKey: "PASTE_YOUR_API_KEY",
+            authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "PASTE_YOUR_PROJECT",
+            storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+            messagingSenderId: "PASTE_SENDER_ID",
+            appId: "PASTE_APP_ID"
         };
         firebase.initializeApp(firebaseConfig);
         const fbdb = firebase.database();
@@ -2327,10 +2402,13 @@
             return 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(pdfUrl);
         }
 
-        function openPdfViewer(pdfUrl) {
+        let currentPdfInfo = { name: '', url: '' };
+
+        function openPdfViewer(pdfUrl, pdfName) {
             const viewer = document.getElementById('pdfViewer');
             const frame = document.getElementById('pdfFrame');
             const placeholder = document.getElementById('pdfPlaceholder');
+            currentPdfInfo = { name: pdfName || 'Document', url: pdfUrl || '' };
 
             if (pdfUrl && pdfUrl.trim() !== '') {
                 frame.src = getPdfViewUrl(pdfUrl.trim());
@@ -2345,6 +2423,19 @@
             document.getElementById('app').style.display = 'none';
             document.body.style.overflow = 'hidden';
         }
+
+        document.getElementById('pdfDownloadBtn').addEventListener('click', () => {
+            if (!currentPdfInfo.url) { showToast('⚠️ No file to download!', 1500); return; }
+            const filename = `${currentPdfInfo.name} EdVora.pdf`.replace(/[\\/:*?"<>|]/g, '');
+            const a = document.createElement('a');
+            a.href = currentPdfInfo.url;
+            a.download = filename;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
 
         function closePdfViewer() {
             document.getElementById('pdfViewer').classList.remove('active');
@@ -2468,29 +2559,107 @@
                 loadCurrentUser();
                 if (!currentUser) {
                     document.getElementById('welcomeModal').classList.add('open');
+                } else {
+                    watchApprovalStatus();
                 }
             });
+        }
+
+        // ─── Field validation ───
+        function validateName(name) {
+            return /^[A-Za-z ]{3,}$/.test(name.trim());
+        }
+        function validatePhone(phone) {
+            return /^[0-9]{10}$/.test(phone.trim());
+        }
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+        }
+
+        function setFieldError(inputId, errorId, message) {
+            document.getElementById(inputId).classList.toggle('invalid', !!message);
+            document.getElementById(errorId).textContent = message || '';
         }
 
         document.getElementById('welcomeSubmit').addEventListener('click', () => {
             const name = document.getElementById('welcomeName').value.trim();
             const phone = document.getElementById('welcomePhone').value.trim();
-            if (!name) { showToast('⚠️ Please enter your name!', 1800); return; }
-            if (!phone) { showToast('⚠️ Please enter your phone number!', 1800); return; }
+            const email = document.getElementById('welcomeEmail').value.trim();
+
+            let valid = true;
+            if (!validateName(name)) {
+                setFieldError('welcomeName', 'welcomeNameError', 'Enter at least 3 letters (no numbers/symbols).');
+                valid = false;
+            } else setFieldError('welcomeName', 'welcomeNameError', '');
+
+            if (!validatePhone(phone)) {
+                setFieldError('welcomePhone', 'welcomePhoneError', 'Phone number must be exactly 10 digits.');
+                valid = false;
+            } else setFieldError('welcomePhone', 'welcomePhoneError', '');
+
+            if (!validateEmail(email)) {
+                setFieldError('welcomeEmail', 'welcomeEmailError', 'Enter a valid email address.');
+                valid = false;
+            } else setFieldError('welcomeEmail', 'welcomeEmailError', '');
+
+            if (!valid) return;
             if (!firebaseUid) { showToast('⚠️ Still connecting, try again in a moment!', 2000); return; }
 
+            const today = new Date().toISOString().slice(0, 10);
             currentUser = {
                 id: firebaseUid,
                 name,
                 phone,
+                email,
                 joinedAt: new Date().toLocaleString(),
-                enrollments: []
+                enrollments: [],
+                approved: false,
+                streak: { count: 1, lastDate: today }
             };
             saveCurrentUser();
             syncCurrentUserToStudentsList();
             document.getElementById('welcomeModal').classList.remove('open');
-            showToast(`🎉 Welcome, ${name}!`, 2000);
+            watchApprovalStatus();
         });
+
+        // ─── Approval gate ───
+        function watchApprovalStatus() {
+            if (!currentUser || !currentUser.id) return;
+            fbdb.ref('students/' + currentUser.id + '/approved').on('value', snap => {
+                const approved = snap.val() === true;
+                if (approved) {
+                    document.getElementById('approvalWaitModal').classList.remove('open');
+                    currentUser.approved = true;
+                    saveCurrentUser();
+                    updateDailyStreak();
+                    renderUserDashboard();
+                } else {
+                    document.getElementById('approvalWaitModal').classList.add('open');
+                }
+            });
+        }
+
+        // ─── Daily streak ───
+        function updateDailyStreak() {
+            if (!currentUser) return;
+            const today = new Date();
+            const todayStr = today.toISOString().slice(0, 10);
+            let streak = currentUser.streak || { count: 0, lastDate: null };
+
+            if (streak.lastDate === todayStr) {
+                // already counted today, nothing to do
+            } else {
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toISOString().slice(0, 10);
+
+                streak.count = (streak.lastDate === yesterdayStr) ? (streak.count || 0) + 1 : 1;
+                streak.lastDate = todayStr;
+                currentUser.streak = streak;
+                saveCurrentUser();
+                syncCurrentUserToStudentsList();
+            }
+        }
 
         // ═══════════════════════════════════════════════════════════════
         //  HELPERS
@@ -2680,6 +2849,114 @@
         document.getElementById('notifBtn').addEventListener('click', () => {
             renderNotifPanel();
             showView('notif');
+        });
+
+        // ═══════════════════════════════════════════════════════════════
+        //  USER DASHBOARD
+        // ═══════════════════════════════════════════════════════════════
+
+        function renderUserDashboard() {
+            if (!currentUser) return;
+            const streak = currentUser.streak || { count: 0 };
+            document.getElementById('dashboardContainer').innerHTML = `
+                <div style="background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px 28px;max-width:600px;margin:0 auto;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+                        <h3 style="font-size:1.2rem;font-weight:700;"><i class="fas fa-user" style="color:var(--primary);"></i> My Dashboard</h3>
+                        <button onclick="goHome()" style="background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-secondary);padding:4px 16px;border-radius:40px;font-size:0.7rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+                        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;font-weight:700;flex-shrink:0;">
+                            ${(currentUser.name || '?').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <div style="font-weight:700;font-size:1.05rem;">${currentUser.name || ''}</div>
+                            <div style="color:var(--text-secondary);font-size:0.8rem;">${currentUser.phone || ''}</div>
+                            <div style="color:var(--text-secondary);font-size:0.8rem;">${currentUser.email || ''}</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:10px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:20px;">
+                        <span style="font-size:1.6rem;">🔥</span>
+                        <div>
+                            <div style="font-weight:700;font-size:1rem;">${streak.count || 0} day${(streak.count || 0) === 1 ? '' : 's'} streak</div>
+                            <div style="color:var(--text-secondary);font-size:0.75rem;">Keep visiting daily to grow your streak!</div>
+                        </div>
+                    </div>
+
+                    <button onclick="openLiveChat()" style="width:100%;padding:13px;border:none;border-radius:40px;font-weight:700;font-size:0.88rem;cursor:pointer;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;">
+                        <i class="fas fa-headset"></i> Contact Owner for Any Problem
+                    </button>
+                </div>
+            `;
+        }
+
+        document.getElementById('dashboardBtn').addEventListener('click', () => {
+            renderUserDashboard();
+            showView('dashboard');
+        });
+
+        // ═══════════════════════════════════════════════════════════════
+        //  LIVE CHAT (Contact Owner)
+        // ═══════════════════════════════════════════════════════════════
+
+        let chatListenerAttached = false;
+
+        function openLiveChat() {
+            if (!currentUser || !currentUser.id) return;
+            showView('chat');
+
+            if (!chatListenerAttached) {
+                chatListenerAttached = true;
+                fbdb.ref('chats/' + currentUser.id + '/messages').on('value', snap => {
+                    const val = snap.val() || {};
+                    const messages = Object.keys(val).map(k => val[k]).sort((a, b) => (a.time || 0) - (b.time || 0));
+                    renderChatMessages(messages);
+                });
+            }
+        }
+
+        function renderChatMessages(messages) {
+            const box = document.getElementById('chatMessages');
+            if (messages.length === 0) {
+                box.innerHTML = `<div style="text-align:center;color:var(--text-secondary);font-size:0.85rem;padding:30px 0;">Say hi! Send a message and the owner will reply here.</div>`;
+                return;
+            }
+            box.innerHTML = messages.map(m => `
+                <div style="max-width:78%;padding:10px 14px;border-radius:14px;font-size:0.85rem;line-height:1.4;
+                    ${m.sender === 'user'
+                        ? 'align-self:flex-end;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-bottom-right-radius:4px;'
+                        : 'align-self:flex-start;background:var(--glass-bg);border:1px solid var(--glass-border);border-bottom-left-radius:4px;'}">
+                    ${escapeHtml(m.text)}
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || !currentUser) return;
+            const msgId = 'm_' + Date.now();
+            fbdb.ref('chats/' + currentUser.id + '/messages/' + msgId).set({
+                sender: 'user',
+                text,
+                time: Date.now()
+            });
+            fbdb.ref('chats/' + currentUser.id + '/meta').set({
+                name: currentUser.name || '',
+                phone: currentUser.phone || '',
+                email: currentUser.email || '',
+                lastMessage: text,
+                lastMessageTime: Date.now(),
+                unreadForAdmin: true
+            });
+            input.value = '';
+        }
+
+        document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+        document.getElementById('chatInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
         });
 
         window.markNotifRead = function(id) {
@@ -2906,6 +3183,14 @@
             }
         });
 
+        function refreshCourseContent() {
+            if (!currentBatch) return;
+            const batches = BATCHES[currentInstitute] || [];
+            const batchData = batches.find(b => b.id === currentBatch);
+            const data = getCourseData(currentBatch, batchData);
+            renderContentFolders(data.content);
+        }
+
         // ═══════════════════════════════════════════════════════════════
         //  OPEN COURSE
         // ═══════════════════════════════════════════════════════════════
@@ -2968,6 +3253,44 @@
         //  RENDER: COURSE
         // ═══════════════════════════════════════════════════════════════
 
+        function renderContentFolders(contentData) {
+            const container = document.getElementById('contentList');
+            container.innerHTML = '';
+
+            const folders = contentData?.folders || [];
+            if (folders.length === 0) {
+                container.innerHTML =
+                    `<div style="color:var(--text-secondary);text-align:center;padding:40px 0;">
+                    <i class="fas fa-box-open" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
+                    No content available for this course yet.
+                </div>`;
+                return;
+            }
+
+            folders.forEach(folder => {
+                const folderDiv = document.createElement('div');
+                folderDiv.className = 'folder-main';
+
+                const header = document.createElement('div');
+                header.className = 'folder-header';
+                const totalItems = (folder.lectures?.length || 0) + (folder.pdfs?.length || 0);
+                header.innerHTML = `
+                    <div class="left">
+                        <span class="folder-icon">${folder.iconUrl ? `<img src="${folder.iconUrl}" style="width:22px;height:22px;object-fit:cover;border-radius:6px;vertical-align:middle;">` : (folder.icon || '📁')}</span>
+                        <span class="folder-name">${folder.name}</span>
+                        <span class="folder-count">${totalItems} items</span>
+                    </div>
+                    <span class="arrow-icon"><i class="fas fa-chevron-right"></i></span>
+                `;
+                header.addEventListener('click', () => {
+                    openSubfolder(folder);
+                });
+
+                folderDiv.appendChild(header);
+                container.appendChild(folderDiv);
+            });
+        }
+
         function renderCourse(data) {
             document.getElementById('courseTitle').textContent = data.title || 'UPSC Prelims 2026';
             document.getElementById('courseBadge').textContent = data.badge || 'PREMIUM';
@@ -2986,40 +3309,7 @@
             `;
 
             // ═══ CONTENT TAB - ONLY FOLDERS ═══
-            const container = document.getElementById('contentList');
-            container.innerHTML = '';
-
-            const folders = data.content?.folders || [];
-            if (folders.length === 0) {
-                container.innerHTML =
-                    `<div style="color:var(--text-secondary);text-align:center;padding:40px 0;">
-                    <i class="fas fa-box-open" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
-                    No content available for this course yet.
-                </div>`;
-            } else {
-                folders.forEach(folder => {
-                    const folderDiv = document.createElement('div');
-                    folderDiv.className = 'folder-main';
-
-                    const header = document.createElement('div');
-                    header.className = 'folder-header';
-                    const totalItems = (folder.lectures?.length || 0) + (folder.pdfs?.length || 0);
-                    header.innerHTML = `
-                        <div class="left">
-                            <span class="folder-icon">${folder.iconUrl ? `<img src="${folder.iconUrl}" style="width:22px;height:22px;object-fit:cover;border-radius:6px;vertical-align:middle;">` : (folder.icon || '📁')}</span>
-                            <span class="folder-name">${folder.name}</span>
-                            <span class="folder-count">${totalItems} items</span>
-                        </div>
-                        <span class="arrow-icon"><i class="fas fa-chevron-right"></i></span>
-                    `;
-                    header.addEventListener('click', () => {
-                        openSubfolder(folder);
-                    });
-
-                    folderDiv.appendChild(header);
-                    container.appendChild(folderDiv);
-                });
-            }
+            renderContentFolders(data.content);
 
             // ─── Tabs ──────────────────────────────────────────────────
             document.querySelectorAll('.tabs-modern .tab').forEach(t => t.classList.remove('active'));
@@ -3039,6 +3329,9 @@
                     if (tab.dataset.tab === 'overview' || tab.dataset.tab === 'content') {
                         document.getElementById('subfolderPage').classList.remove('active');
                         document.getElementById('tabContent').style.display = '';
+                    }
+                    if (tab.dataset.tab === 'content') {
+                        refreshCourseContent();
                     }
                 };
             });
@@ -3091,7 +3384,7 @@
                 pdfContainer.querySelectorAll('.item-row').forEach(row => {
                     row.addEventListener('click', () => {
                         const pdf = folder.pdfs[+row.dataset.pdfIdx];
-                        if (pdf) openPdfViewer(pdf.url || '');
+                        if (pdf) openPdfViewer(pdf.url || '', pdf.name || 'Document');
                     });
                 });
             } else {
@@ -3113,6 +3406,7 @@
             document.getElementById('subfolderPage').classList.remove('active');
             document.getElementById('courseHeaderModern').style.display = '';
             document.getElementById('courseTabsModern').style.display = '';
+            refreshCourseContent();
             // Restore whichever course tab (Overview/Content) was active before
             const activeTabBtn = document.querySelector('.tabs-modern .tab.active') || document.querySelector('.tabs-modern .tab[data-tab="content"]');
             const tabName = activeTabBtn ? activeTabBtn.dataset.tab : 'content';

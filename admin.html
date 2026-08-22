@@ -594,6 +594,7 @@
             <button class="tab" data-tab="content"><i class="fas fa-book"></i> Course Content</button>
             <button class="tab" data-tab="students"><i class="fas fa-user-graduate"></i> Students</button>
             <button class="tab" data-tab="notifications"><i class="fas fa-bell"></i> Notifications</button>
+            <button class="tab" data-tab="livechat"><i class="fas fa-comments"></i> Live Chat</button>
             <button class="tab" data-tab="settings"><i class="fas fa-cog"></i> Settings</button>
         </div>
 
@@ -900,6 +901,32 @@
         </div>
 
         <!-- ════════════════════════════════════════════════════════════
+        TAB: LIVE CHAT
+        ════════════════════════════════════════════════════════════ -->
+        <div class="tab-content" id="tab-livechat">
+            <div class="panel-card" style="padding:0;overflow:hidden;">
+                <div style="display:flex;height:65vh;min-height:420px;">
+                    <div style="width:260px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;">
+                        <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:0.85rem;">
+                            <i class="fas fa-comments"></i> Conversations
+                        </div>
+                        <div id="chatThreadList"></div>
+                    </div>
+                    <div style="flex:1;display:flex;flex-direction:column;">
+                        <div id="chatThreadHeader" style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:0.9rem;color:var(--text-secondary);">
+                            Select a conversation
+                        </div>
+                        <div id="chatThreadMessages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;"></div>
+                        <div id="chatThreadInputRow" style="display:none;gap:10px;padding:12px 16px;border-top:1px solid var(--border);">
+                            <input type="text" id="chatReplyInput" placeholder="Type a reply..." style="flex:1;padding:11px 14px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:40px;color:var(--text);font-size:0.85rem;" />
+                            <button id="chatReplyBtn" class="btn-submit" style="border-radius:50%;width:42px;height:42px;padding:0;"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════
         TAB 7: SETTINGS
         ════════════════════════════════════════════════════════════ -->
         <div class="tab-content" id="tab-settings">
@@ -955,13 +982,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyDeUgZKXgCy-U-ptQPq6o3eTv26eSNS_aM",
-            authDomain: "edvora-41bf4.firebaseapp.com",
-            databaseURL: "https://edvora-41bf4-default-rtdb.firebaseio.com",
-            projectId: "edvora-41bf4",
-            storageBucket: "edvora-41bf4.firebasestorage.app",
-            messagingSenderId: "95314232717",
-            appId: "1:95314232717:web:bbe20ab42d83e65dcc29c4"
+            apiKey: "PASTE_YOUR_API_KEY",
+            authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://PASTE_YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "PASTE_YOUR_PROJECT",
+            storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+            messagingSenderId: "PASTE_SENDER_ID",
+            appId: "PASTE_APP_ID"
         };
         firebase.initializeApp(firebaseConfig);
         const fbdb = firebase.database();
@@ -1155,6 +1182,7 @@
                 if (tab.dataset.tab === 'batches') renderAllBatches();
                 if (tab.dataset.tab === 'content') populateContentBatchSelects();
                 if (tab.dataset.tab === 'notifications') { renderNotificationHistory(); populateNotifTargetSelect(); }
+                if (tab.dataset.tab === 'livechat') renderChatThreadList();
                 if (tab.dataset.tab === 'settings') renderBatchOrderList();
             });
         });
@@ -1909,20 +1937,120 @@
                 const enrollText = enrollments.length > 0
                     ? enrollments.map(e => e.batchName).join(', ')
                     : 'Not enrolled in any batch yet';
+                const streak = s.streak?.count || 0;
+                const isApproved = s.approved === true;
                 return `
                 <div class="batch-item-list">
                     <div class="info">
-                        <div class="name"><i class="fas fa-user-circle"></i> ${s.name || 'Unnamed'}</div>
-                        <div class="meta"><i class="fas fa-phone" style="font-size:0.65rem;"></i> ${s.phone || 'N/A'} &nbsp;·&nbsp; Joined: ${s.joinedAt || 'N/A'}</div>
-                        <div class="meta">📚 ${enrollText}</div>
+                        <div class="name">
+                            <i class="fas fa-user-circle"></i> ${s.name || 'Unnamed'}
+                            ${isApproved
+                                ? '<span style="color:var(--success);font-size:0.65rem;margin-left:6px;"><i class="fas fa-check-circle"></i> Approved</span>'
+                                : '<span style="color:#fbbf24;font-size:0.65rem;margin-left:6px;"><i class="fas fa-hourglass-half"></i> Pending Approval</span>'}
+                        </div>
+                        <div class="meta"><i class="fas fa-phone" style="font-size:0.65rem;"></i> ${s.phone || 'N/A'} &nbsp;·&nbsp; ${s.email || 'N/A'} &nbsp;·&nbsp; Joined: ${s.joinedAt || 'N/A'}</div>
+                        <div class="meta">📚 ${enrollText} &nbsp;·&nbsp; 🔥 ${streak} day streak</div>
                     </div>
                     <div class="actions">
+                        ${!isApproved ? `<button onclick="approveStudent('${s.id}')" class="btn-success" style="padding:6px 14px;font-size:0.7rem;"><i class="fas fa-check"></i> Approve</button>` : ''}
                         <button onclick="openMessageStudent('${s.id}')" class="btn-submit" style="padding:6px 14px;font-size:0.7rem;"><i class="fas fa-paper-plane"></i> Message</button>
                     </div>
                 </div>
             `;
             }).join('');
         }
+
+        function approveStudent(studentId) {
+            const student = STUDENTS.find(s => s.id === studentId);
+            if (!student) return;
+            student.approved = true;
+            saveData();
+            showToast(`✅ ${student.name} approved!`, 1500);
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        //  LIVE CHAT (Admin side)
+        // ═══════════════════════════════════════════════════════════════
+
+        let CHATS = {};
+        let activeChatUid = null;
+
+        fbdb.ref('chats').on('value', snap => {
+            CHATS = snap.val() || {};
+            renderChatThreadList();
+            if (activeChatUid) renderChatThreadMessages(activeChatUid);
+        });
+
+        function renderChatThreadList() {
+            const container = document.getElementById('chatThreadList');
+            if (!container) return;
+            const threads = Object.keys(CHATS).map(uid => ({ uid, ...CHATS[uid] }));
+            if (threads.length === 0) {
+                container.innerHTML = `<div style="padding:20px 16px;color:var(--text-secondary);font-size:0.8rem;">No conversations yet.</div>`;
+                return;
+            }
+            threads.sort((a, b) => (b.meta?.lastMessageTime || 0) - (a.meta?.lastMessageTime || 0));
+            container.innerHTML = threads.map(t => `
+                <div onclick="openChatThread('${t.uid}')" style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;${activeChatUid === t.uid ? 'background:var(--glass-bg);' : ''}">
+                    <div style="font-weight:600;font-size:0.85rem;display:flex;justify-content:space-between;">
+                        <span>${t.meta?.name || 'Student'}</span>
+                        ${t.meta?.unreadForAdmin ? '<span style="width:8px;height:8px;background:#f87171;border-radius:50%;"></span>' : ''}
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.meta?.lastMessage || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function openChatThread(uid) {
+            activeChatUid = uid;
+            document.getElementById('chatThreadInputRow').style.display = 'flex';
+            const meta = CHATS[uid]?.meta || {};
+            document.getElementById('chatThreadHeader').innerHTML =
+                `${meta.name || 'Student'} <span style="color:var(--text-secondary);font-weight:400;font-size:0.75rem;">· ${meta.phone || ''} · ${meta.email || ''}</span>`;
+
+            fbdb.ref('chats/' + uid + '/meta/unreadForAdmin').set(false);
+            renderChatThreadList();
+            renderChatThreadMessages(uid);
+        }
+
+        function renderChatThreadMessages(uid) {
+            const box = document.getElementById('chatThreadMessages');
+            const val = (CHATS[uid]?.messages) || {};
+            const messages = Object.keys(val).map(k => val[k]).sort((a, b) => (a.time || 0) - (b.time || 0));
+            if (messages.length === 0) {
+                box.innerHTML = `<div style="text-align:center;color:var(--text-secondary);font-size:0.85rem;padding:30px 0;">No messages yet.</div>`;
+                return;
+            }
+            box.innerHTML = messages.map(m => `
+                <div style="max-width:75%;padding:10px 14px;border-radius:14px;font-size:0.85rem;line-height:1.4;
+                    ${m.sender === 'admin'
+                        ? 'align-self:flex-end;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-bottom-right-radius:4px;'
+                        : 'align-self:flex-start;background:var(--glass-bg);border:1px solid var(--glass-border);border-bottom-left-radius:4px;'}">
+                    ${m.text}
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatReply() {
+            const input = document.getElementById('chatReplyInput');
+            const text = input.value.trim();
+            if (!text || !activeChatUid) return;
+            const msgId = 'm_' + Date.now();
+            fbdb.ref('chats/' + activeChatUid + '/messages/' + msgId).set({
+                sender: 'admin',
+                text,
+                time: Date.now()
+            });
+            fbdb.ref('chats/' + activeChatUid + '/meta/lastMessage').set(text);
+            fbdb.ref('chats/' + activeChatUid + '/meta/lastMessageTime').set(Date.now());
+            input.value = '';
+        }
+
+        document.getElementById('chatReplyBtn').addEventListener('click', sendChatReply);
+        document.getElementById('chatReplyInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendChatReply();
+        });
 
         // ─── Send a personal message to one specific student ───
         function openMessageStudent(studentId) {
