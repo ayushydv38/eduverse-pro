@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SX Pay Admin</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+    --p: #7C5CFF;
+    --p2: #C471F5;
+    --p3: #FF6584;
+    --grad: linear-gradient(135deg,#7C5CFF,#C471F5,#FF6584);
+    --grad2: linear-gradient(135deg,#06D6A0,#0099FF);
+    --bg: #08090F;
+    --bg2: #0F1120;
+    --bg3: #161829;
+    --bg4: #1E2038;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #F0F2FF;
+    --text2: #8B90B8;
+    --muted: #3D4168;
+    --success: #06D6A0;
+    --danger: #FF6584;
+    --warn: #FFD166;
+    --info: #0099FF;
+    --sidebar-w: 260px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* BG GRID */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(124,92,255,0.05) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+
+/* ─── SPLASH ─── */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
+#splash.out{opacity:0;pointer-events:none}
+.splash-ring{width:110px;height:110px;border-radius:32px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:48px;color:white;margin-bottom:24px;box-shadow:0 0 60px rgba(124,92,255,.5);animation:splashPop .7s cubic-bezier(.34,1.56,.64,1) both}
+.splash-ring img{width:72px;height:72px;object-fit:contain;display:none}
+@keyframes splashPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.splash-name{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.splash-sub{font-size:14px;color:var(--text2);margin-bottom:32px}
+.splash-bar{width:180px;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.splash-prog{height:100%;background:var(--grad);border-radius:2px;animation:prog 1.8s ease forwards}
+@keyframes prog{0%{width:0%}100%{width:100%}}
+
+/* ─── AUTH ─── */
+#authWrap{position:fixed;inset:0;z-index:9998;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#authWrap.show{display:flex}
+.auth-card{background:var(--bg2);border:1px solid var(--border2);border-radius:28px;padding:36px 32px;width:100%;max-width:420px;animation:slideUp .4s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.auth-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:28px}
+.auth-logo-icon{width:72px;height:72px;border-radius:22px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:32px;color:white;margin-bottom:14px;box-shadow:0 0 40px rgba(124,92,255,.4)}
+.auth-logo h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.auth-logo p{font-size:13px;color:var(--text2)}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:14px;padding:4px;gap:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:11px;border-radius:10px;border:none;background:transparent;color:var(--text2);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.auth-tab.active{background:var(--p);color:white;box-shadow:0 4px 14px rgba(124,92,255,.4)}
+.inp-wrap{margin-bottom:14px}
+.inp-wrap label{display:block;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.inp-wrap input{width:100%;padding:13px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.inp-wrap input:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,92,255,.15)}
+.inp-wrap input::placeholder{color:var(--muted)}
+.auth-btn{width:100%;padding:14px;border:none;border-radius:14px;background:var(--grad);color:white;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,92,255,.4)}
+.auth-btn:active{transform:scale(.98)}
+.auth-err{color:var(--danger);font-size:13px;margin-top:10px;text-align:center;min-height:18px}
+
+/* ─── APP SHELL ─── */
+#app{display:none;min-height:100vh}
+#app.show{display:flex}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;z-index:500;display:flex;flex-direction:column;transition:transform .3s ease}
+.sidebar.hidden{transform:translateX(-100%)}
+.sb-head{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.sb-logo{display:flex;align-items:center;gap:12px}
+.sb-logo-icon{width:44px;height:44px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0}
+.sb-logo-icon img{width:30px;height:30px;object-fit:contain;display:none}
+.sb-logo-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+.sb-logo-sub{font-size:11px;color:var(--text2)}
+.sb-admin{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--bg3);border-radius:12px;padding:10px 12px}
+.sb-admin-av{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:white;flex-shrink:0}
+.sb-admin-name{font-size:13px;font-weight:700;color:var(--text)}
+.sb-admin-role{font-size:11px;color:var(--text2)}
+.sb-menu{flex:1;overflow-y:auto;padding:16px 12px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;cursor:pointer;color:var(--text2);font-size:14px;font-weight:600;margin-bottom:4px;transition:all .2s;border:1px solid transparent}
+.sb-item:hover{background:rgba(124,92,255,.08);color:var(--text);border-color:rgba(124,92,255,.15)}
+.sb-item.active{background:rgba(124,92,255,.15);color:var(--p);border-color:rgba(124,92,255,.25)}
+.sb-item i{width:20px;text-align:center;font-size:16px}
+.sb-item .badge{margin-left:auto;background:var(--p);color:white;font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px}
+.sb-sep{height:1px;background:var(--border);margin:10px 0}
+.sb-foot{padding:16px 12px 20px}
+
+/* ─── MAIN ─── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin-left .3s ease}
+.main.full{margin-left:0}
+
+/* ─── TOPBAR ─── */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-toggle{width:40px;height:40px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.topbar-toggle:hover{background:var(--p);color:white;border-color:var(--p)}
+.topbar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-btn{width:38px;height:38px;border-radius:11px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.topbar-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.topbar-notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--bg2)}
+
+/* ─── PAGE ─── */
+.page{display:none;padding:28px 24px;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:24px}
+.page-header h1{font-size:26px;font-weight:800;margin-bottom:4px}
+.page-header p{font-size:14px;color:var(--text2)}
+
+/* ─── CARDS ─── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:22px}
+.card-title{font-size:14px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:16px}
+
+/* ─── STATS GRID ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:20px;transition:all .2s;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.06}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;margin-bottom:14px}
+.stat-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:13px;color:var(--text2)}
+.stat-trend{font-size:11px;font-weight:700;margin-top:6px}
+.trend-up{color:var(--success)}
+.trend-dn{color:var(--danger)}
+
+/* ─── TABLE ─── */
+.search-row{display:flex;gap:10px;margin-bottom:16px}
+.search-inp{flex:1;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.search-inp:focus{border-color:var(--p)}
+.search-inp::placeholder{color:var(--muted)}
+.filter-btn{padding:11px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;gap:6px}
+.filter-btn:hover{border-color:var(--p);color:var(--p)}
+
+/* ─── USER GRID ─── */
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.user-card{background:var(--bg3);border:1px solid var(--border);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;transition:all .2s;cursor:pointer}
+.user-card:hover{border-color:var(--p);transform:translateY(-2px)}
+.user-card-top{display:flex;align-items:center;gap:12px}
+.user-av{width:48px;height:48px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;flex-shrink:0;overflow:hidden}
+.user-av img{width:100%;height:100%;object-fit:cover}
+.user-card-name{font-size:15px;font-weight:700}
+.user-card-phone{font-size:12px;color:var(--text2);margin-top:2px}
+.user-card-stats{display:flex;gap:8px}
+.user-stat-chip{flex:1;background:var(--bg4);border-radius:10px;padding:8px 10px;text-align:center}
+.user-stat-chip .v{font-size:14px;font-weight:800}
+.user-stat-chip .l{font-size:10px;color:var(--text2);margin-top:1px}
+.user-view-btn{width:100%;padding:10px;border:none;border-radius:12px;background:rgba(124,92,255,.12);color:var(--p);font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.user-view-btn:hover{background:var(--p);color:white}
+
+/* ─── MODAL ─── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:28px;width:100%;max-width:520px;margin:auto;animation:slideUp .3s ease}
+.modal-head{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:18px;font-weight:800}
+.modal-close{width:34px;height:34px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:var(--danger);color:white;border-color:var(--danger)}
+.modal-body{padding:20px 24px 28px;display:flex;flex-direction:column;gap:14px}
+
+/* User detail modal */
+.user-profile-hero{display:flex;align-items:center;gap:16px;background:var(--bg3);border-radius:16px;padding:16px}
+.user-profile-av{width:72px;height:72px;border-radius:20px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:white;overflow:hidden;flex-shrink:0}
+.user-profile-av img{width:100%;height:100%;object-fit:cover}
+.user-profile-name{font-size:20px;font-weight:800}
+.user-profile-upi{font-size:13px;color:var(--text2);font-family:monospace;margin-top:2px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-field label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.detail-field input,.detail-field select{width:100%;padding:11px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.detail-field input:focus,.detail-field select:focus{border-color:var(--p)}
+.detail-field input[readonly]{opacity:.5;cursor:default}
+.detail-field.full{grid-column:span 2}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.btn-save{flex:1;padding:13px;border:none;border-radius:13px;background:var(--grad);color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-save:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,92,255,.4)}
+.btn-del-user{padding:13px 18px;border:none;border-radius:13px;background:rgba(255,101,132,.12);color:var(--danger);font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;border:1px solid rgba(255,101,132,.2)}
+.btn-del-user:hover{background:var(--danger);color:white}
+.btn-cancel{padding:13px 18px;border:1px solid var(--border);border-radius:13px;background:transparent;color:var(--text2);font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* ─── FORM ELEMENTS ─── */
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group textarea,.form-group select{padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,92,255,.12)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--muted)}
+.form-group textarea{resize:none;height:90px}
+.img-prev-box{width:100%;aspect-ratio:16/9;background:var(--bg3);border:2px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.img-prev-box img{width:100%;height:100%;object-fit:cover;display:none}
+.img-prev-box .ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted)}
+.img-prev-box.loaded{border-color:var(--success)}
+.img-prev-box.loaded img{display:block}
+.img-prev-box.loaded .ph{display:none}
+
+/* ─── ACTION BTNS ─── */
+.act-btn{padding:9px 14px;border-radius:10px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.act-btn:active{transform:scale(.94)}
+.btn-edit{background:rgba(0,153,255,.15);color:var(--info)}
+.btn-edit:hover{background:var(--info);color:white}
+.btn-delete{background:rgba(255,101,132,.12);color:var(--danger)}
+.btn-delete:hover{background:var(--danger);color:white}
+.btn-toggle-vis{background:rgba(6,214,160,.12);color:var(--success)}
+.btn-toggle-vis:hover{background:var(--success);color:white}
+.btn-toggle-vis.off{background:rgba(255,209,102,.12);color:var(--warn)}
+.btn-primary{background:var(--grad);color:white;padding:13px 20px;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,92,255,.4)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ─── EXPLORE LIST ─── */
+.explore-list{display:flex;flex-direction:column;gap:12px}
+.explore-row{background:var(--bg3);border:1px solid var(--border);border-radius:16px;display:flex;align-items:center;gap:14px;padding:14px;transition:border-color .2s}
+.explore-row:hover{border-color:var(--p)}
+.explore-thumb{width:90px;height:56px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.explore-thumb img{width:100%;height:100%;object-fit:cover}
+.explore-info{flex:1;min-width:0}
+.explore-title{font-size:14px;font-weight:700;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explore-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(124,92,255,.15);color:var(--p);display:inline-block}
+.explore-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ─── BANNER GRID ─── */
+.banner-grid{display:flex;flex-direction:column;gap:12px}
+.banner-row{background:var(--bg3);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s}
+.banner-row:hover{border-color:var(--p)}
+.banner-thumb{width:100%;aspect-ratio:16/9;max-height:200px;background:var(--bg4);position:relative;overflow:hidden}
+.banner-thumb img{width:100%;height:100%;object-fit:cover}
+.banner-thumb .no-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:28px}
+.banner-num{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);color:white;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px}
+.banner-hidden-badge{position:absolute;top:8px;right:8px;background:rgba(255,166,0,.9);color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px}
+.banner-body{padding:14px;display:flex;align-items:center;gap:12px}
+.banner-info{flex:1;min-width:0}
+.banner-title{font-size:14px;font-weight:700;margin-bottom:2px}
+.banner-link{font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banner-actions{display:flex;gap:6px}
+
+/* ─── NOTIF ─── */
+.notif-type-row{display:flex;gap:10px;margin-bottom:4px}
+.notif-type-btn{flex:1;padding:11px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.notif-type-btn.active{background:rgba(124,92,255,.15);color:var(--p);border-color:rgba(124,92,255,.3)}
+
+/* ─── SETTINGS ─── */
+.setting-row{display:flex;align-items:center;gap:16px;background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px}
+.setting-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.setting-info{flex:1}
+.setting-info h4{font-size:14px;font-weight:700;margin-bottom:2px}
+.setting-info p{font-size:12px;color:var(--text2)}
+.setting-input{width:180px;padding:9px 12px;background:var(--bg4);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.setting-input:focus{border-color:var(--p)}
+.setting-save-btn{padding:9px 16px;border:none;border-radius:10px;background:var(--p);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.setting-save-btn:hover{box-shadow:0 4px 14px rgba(124,92,255,.4)}
+
+/* ─── PIE CHART ─── */
+.chart-wrap{position:relative;width:100%;max-width:240px;margin:0 auto}
+
+/* ─── TOAST ─── */
+#toastWrap{position:fixed;top:20px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:13px 18px;font-size:14px;font-weight:600;min-width:240px;animation:slideIn .3s ease;display:flex;align-items:center;gap:10px}
+@keyframes slideIn{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{border-color:rgba(6,214,160,.3);color:var(--success)}
+.toast.error{border-color:rgba(255,101,132,.3);color:var(--danger)}
+.toast.warn{border-color:rgba(255,209,102,.3);color:var(--warn)}
+
+/* ─── EMPTY ─── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-state i{font-size:52px;opacity:.3;display:block;margin-bottom:14px}
+.empty-state h3{font-size:18px;font-weight:800;color:var(--text);margin-bottom:6px}
+
+/* ─── ADD PANEL MOBILE ─── */
+.add-panel-mobile{display:block}
+@media(max-width:768px){
+  .add-panel-mobile{display:none}
+  .add-panel-mobile.open{display:block}
+}
+/* ─── SPINNER ─── */
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spinA .6s linear infinite;flex-shrink:0}
+@keyframes spinA{to{transform:rotate(360deg)}}
+
+/* ─── TRANSACTIONS LIST ─── */
+.txn-row{display:flex;align-items:center;gap:12px;padding:13px;background:var(--bg3);border-radius:14px;margin-bottom:8px}
+.txn-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.txn-icon.debit{background:rgba(255,101,132,.12);color:var(--danger)}
+.txn-icon.credit{background:rgba(6,214,160,.12);color:var(--success)}
+.txn-info{flex:1}
+.txn-peer{font-size:13px;font-weight:700}
+.txn-date{font-size:11px;color:var(--text2);margin-top:1px}
+.txn-utr{font-size:10px;color:var(--muted);font-family:monospace}
+.txn-amount.debit{color:var(--danger);font-weight:800}
+.txn-amount.credit{color:var(--success);font-weight:800}
+
+/* ─── OVERLAY ─── */
+#sbOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400}
+#sbOverlay.show{display:block}
+
+/* Manager 2-col grid */
+.mgr-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* Dashboard charts row */
+.dash-charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.visible{transform:translateX(0)}
+  .main{margin-left:0!important}
+  .users-grid{grid-template-columns:1fr!important}
+  .detail-grid{grid-template-columns:1fr!important}
+  .detail-field.full{grid-column:span 1!important}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .mgr-grid{grid-template-columns:1fr!important}
+  .dash-charts-row{grid-template-columns:1fr!important}
+  .page{padding:16px 12px}
+  .topbar{padding:12px 14px}
+  .page-header h1{font-size:20px}
+  .modal{width:95%;margin:10px auto}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions .btn-save{order:1}
+  .modal-actions .btn-cancel{order:3}
+  .modal-actions .btn-del-user{order:2}
+  .setting-row{flex-wrap:wrap;gap:10px}
+  .setting-input{width:100%}
+  .setting-save-btn{width:100%}
+  .topbar-title{font-size:14px}
+  .sb-head{padding:16px 14px 14px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ring">
+    <img id="splashIconImg" alt="">
+    <i class="fa fa-crown" id="splashIconFallback"></i>
+  </div>
+  <div class="splash-name">SX Pay Admin</div>
+  <div class="splash-sub">Control Panel</div>
+  <div class="splash-bar"><div class="splash-prog"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="authWrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="fa fa-crown"></i></div>
+      <h2>Admin Panel</h2>
+      <p>SX Pay · Authorized access only</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">New Admin</button>
+    </div>
+    <!-- Login -->
+    <div id="loginForm">
+      <div class="inp-wrap"><label>Username</label><input id="loginUser" placeholder="admin username" autocomplete="off"></div>
+      <div class="inp-wrap"><label>Password</label><input id="loginPass" type="password" placeholder="password"></div>
+      <button class="auth-btn" onclick="doLogin()"><i class="fa fa-arrow-right-to-bracket"></i> Login</button>
+    </div>
+    <!-- Register -->
+    <div id="registerForm" style="display:none">
+      <div class="inp-wrap"><label>Username</label><input id="regUser" placeholder="choose username" autocomplete="off"></div>
+      <div class="inp-wrap"><label>Password</label><input id="regPass" type="password" placeholder="choose password"></div>
+      <div class="inp-wrap"><label>Confirm Password</label><input id="regPass2" type="password" placeholder="repeat password"></div>
+      <div class="inp-wrap"><label>Master Key</label><input id="regKey" type="password" placeholder="required to create admin"></div>
+      <button class="auth-btn" onclick="doRegister()"><i class="fa fa-user-plus"></i> Create Admin</button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- Sidebar overlay -->
+  <div id="sbOverlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">
+          <img id="sbIconImg" alt="">
+          <i class="fa fa-crown" id="sbIconFallback"></i>
+        </div>
+        <div>
+          <div class="sb-logo-name">SX Pay</div>
+          <div class="sb-logo-sub">Admin Panel</div>
+        </div>
+      </div>
+      <div class="sb-admin" style="margin-top:14px">
+        <div class="sb-admin-av" id="sbAdminAv">A</div>
+        <div>
+          <div class="sb-admin-name" id="sbAdminName">Admin</div>
+          <div class="sb-admin-role">Super Admin</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-menu">
+      <div class="sb-item active" onclick="navTo('dashboard')"><i class="fa fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="sb-item" onclick="navTo('users')"><i class="fa fa-users"></i><span>User Manager</span><span class="badge" id="userBadge">0</span></div>
+      <div class="sb-sep"></div>
+      <div class="sb-item" onclick="navTo('explore')"><i class="fa fa-compass"></i><span>Explore Manager</span></div>
+      <div class="sb-item" onclick="navTo('banner')"><i class="fa fa-images"></i><span>Banner Manager</span></div>
+      <div class="sb-sep"></div>
+      <div class="sb-item" onclick="navTo('notif')"><i class="fa fa-bell"></i><span>Notifications</span></div>
+      <div class="sb-item" onclick="navTo('settings')"><i class="fa fa-gear"></i><span>Settings</span></div>
+    </div>
+    <div class="sb-foot">
+      <div class="sb-item" onclick="doLogout()" style="color:var(--danger)"><i class="fa fa-right-from-bracket"></i><span>Logout</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main">
+    <div class="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="refreshCurrent()" title="Refresh"><i class="fa fa-rotate-right"></i></button>
+        <button class="topbar-btn" onclick="navTo('notif')" title="Send notification"><i class="fa fa-bell"></i></button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h1>📊 Dashboard</h1><p>Real-time overview of SX Pay</p></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#7C5CFF,#C471F5)"><i class="fa fa-users"></i></div>
+          <div class="stat-num" id="ds-users">—</div>
+          <div class="stat-lbl">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#06D6A0,#0099FF)"><i class="fa fa-arrow-right-arrow-left"></i></div>
+          <div class="stat-num" id="ds-txns">—</div>
+          <div class="stat-lbl">Transactions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#FFD166,#FF6584)"><i class="fa fa-indian-rupee-sign"></i></div>
+          <div class="stat-num" id="ds-vol">—</div>
+          <div class="stat-lbl">Total Volume</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#0099FF,#7C5CFF)"><i class="fa fa-wallet"></i></div>
+          <div class="stat-num" id="ds-bal">—</div>
+          <div class="stat-lbl">Wallet Balance</div>
+        </div>
+      </div>
+      <div class="dash-charts-row" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">Balance Distribution</div>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">User Stats</div>
+          <div id="userQuickStats" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent Users</div>
+        <div id="ds-recent-users"></div>
+      </div>
+    </div>
+
+    <!-- USER MANAGER -->
+    <div class="page" id="page-users">
+      <div class="page-header"><h1>👥 User Manager</h1><p>View, edit and manage all users</p></div>
+      <div class="card">
+        <div class="search-row">
+          <input class="search-inp" id="userSearch" placeholder="🔍  Search by name, phone, UPI..." oninput="filterUsers()">
+          <button class="filter-btn" onclick="sortUsers()"><i class="fa fa-sort"></i> Sort</button>
+        </div>
+        <div class="users-grid" id="usersGrid"></div>
+      </div>
+    </div>
+
+    <!-- EXPLORE MANAGER -->
+    <div class="page" id="page-explore">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div><h1>🧭 Explore Manager</h1><p>Manage explore items shown in app</p></div>
+        <button class="btn-primary" style="padding:10px 18px;font-size:13px;white-space:nowrap" onclick="toggleExplForm()">
+          <i class="fa fa-plus" id="explFormIcon"></i> <span id="explFormBtnTxt">Add New</span>
+        </button>
+      </div>
+      <!-- Add form (hidden by default on mobile) -->
+      <div id="explAddPanel" style="display:none;margin-bottom:16px">
+        <div class="card">
+          <div class="card-title"><i class="fa fa-plus" style="color:var(--p)"></i> Add New Item</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="img-prev-box" id="explImgBox">
+              <img id="explImgPrev" alt="">
+              <div class="ph"><i class="fa fa-image" style="font-size:28px"></i><span style="font-size:12px">Paste image URL below</span></div>
+            </div>
+            <div class="form-group"><label>Image URL</label><input id="explImgUrl" placeholder="https://i.ibb.co/..." oninput="prevExplImg()"></div>
+            <div class="form-group"><label>Title *</label><input id="explTitle" placeholder="Item title" maxlength="60"></div>
+            <div class="form-group"><label>Description</label><input id="explDesc" placeholder="Short description" maxlength="100"></div>
+            <div class="form-group"><label>Link URL</label><input id="explLink" placeholder="https://..."></div>
+            <div class="form-group"><label>Tag</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+                <span class="expl-tag-chip" onclick="pickExplTag(this,'Offer')">Offer</span>
+                <span class="expl-tag-chip" onclick="pickExplTag(this,'Service')">Service</span>
+                <span class="expl-tag-chip" onclick="pickExplTag(this,'News')">News</span>
+                <span class="expl-tag-chip" onclick="pickExplTag(this,'Promo')">Promo</span>
+              </div>
+              <input id="explTag" placeholder="Custom tag...">
+            </div>
+            <div style="display:flex;gap:10px">
+              <button class="btn-primary" id="explAddBtn" onclick="addExploreItem()" style="flex:1"><i class="fa fa-plus"></i> Add Item</button>
+              <button onclick="toggleExplForm()" style="padding:13px 16px;border:1px solid var(--border);border-radius:13px;background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;font-weight:700">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- List always visible -->
+      <div class="card">
+        <div class="card-title">All Items (<span id="explCount">0</span>)</div>
+        <div class="search-row"><input class="search-inp" id="explSearch" placeholder="🔍  Search by title or tag..." oninput="filterExplore()"></div>
+        <div class="explore-list" id="exploreList"></div>
+      </div>
+    </div>
+
+    <!-- BANNER MANAGER -->
+    <div class="page" id="page-banner">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div><h1>🖼️ Banner Manager</h1><p>Manage home screen slider banners</p></div>
+        <button class="btn-primary" style="padding:10px 18px;font-size:13px;white-space:nowrap" onclick="toggleBannerForm()">
+          <i class="fa fa-plus" id="bannerFormIcon"></i> <span id="bannerFormBtnTxt">Add New</span>
+        </button>
+      </div>
+      <!-- Add form hidden by default -->
+      <div id="bannerAddPanel" style="display:none;margin-bottom:16px">
+        <div class="card">
+          <div class="card-title"><i class="fa fa-plus" style="color:var(--p)"></i> Add New Banner</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="img-prev-box" id="bannerImgBox">
+              <img id="bannerImgPrev" alt="">
+              <div class="ph"><i class="fa fa-image" style="font-size:28px"></i><span style="font-size:12px">Paste 16:9 image URL below</span></div>
+            </div>
+            <div class="form-group"><label>Image URL * (16:9 recommended)</label><input id="bannerImgUrl" placeholder="https://i.ibb.co/..." oninput="prevBannerImg()"></div>
+            <div class="form-group"><label>Title</label><input id="bannerTitle" placeholder="Banner title" maxlength="50"></div>
+            <div class="form-group"><label>Tap Link (optional)</label><input id="bannerLink" placeholder="https://..."></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn-primary" id="bannerAddBtn" onclick="addBanner()" style="flex:1"><i class="fa fa-plus"></i> Add Banner</button>
+              <button onclick="toggleBannerForm()" style="padding:13px 16px;border:1px solid var(--border);border-radius:13px;background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;font-weight:700">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- List always visible -->
+      <div class="card">
+        <div class="card-title">Banners (<span id="bannerCount">0</span>)</div>
+        <div class="banner-grid" id="bannerGrid"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notif">
+      <div class="page-header"><h1>🔔 Notifications</h1><p>Send push notifications to users</p></div>
+      <div class="mgr-grid">
+        <div class="card">
+          <div class="card-title">Compose</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="notif-type-row">
+              <button class="notif-type-btn active" id="notifGlobalBtn" onclick="setNotifType('global')"><i class="fa fa-globe"></i> Global</button>
+              <button class="notif-type-btn" id="notifPersonalBtn" onclick="setNotifType('personal')"><i class="fa fa-user"></i> Personal</button>
+            </div>
+            <div id="notifTargetWrap" style="display:none">
+              <div class="form-group"><label>Target (phone / UPI / name)</label><input id="notifTarget" placeholder="Search user..."></div>
+            </div>
+            <div class="form-group"><label>Title *</label><input id="notifTitle" placeholder="Notification title" maxlength="60"></div>
+            <div class="form-group"><label>Message *</label><textarea id="notifMsg" placeholder="Notification message..." maxlength="200"></textarea></div>
+            <div class="form-group"><label>Image URL (optional)</label><input id="notifImgUrl" placeholder="https://..."></div>
+            <div class="form-group"><label>Action URL (optional)</label><input id="notifAction" placeholder="https://..."></div>
+            <button class="btn-primary" id="notifSendBtn" onclick="sendNotif()"><i class="fa fa-paper-plane"></i> Send Notification</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Sent History</div>
+          <div id="notifHistory" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><h1>⚙️ Settings</h1><p>Configure SX Pay app settings</p></div>
+      <div style="display:flex;flex-direction:column;gap:12px" id="settingsRows"></div>
+    </div>
+
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- USER DETAIL MODAL -->
+<div class="modal-bg" id="userModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>User Details</h3>
+      <button class="modal-close" onclick="closeModal('userModal')"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="user-profile-hero">
+        <div class="user-profile-av" id="modalUserAv">U</div>
+        <div>
+          <div class="user-profile-name" id="modalUserName">—</div>
+          <div class="user-profile-upi" id="modalUserUpi">—</div>
+          <div style="margin-top:6px;display:flex;gap:6px">
+            <span id="modalPinBadge" style="display:none;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(6,214,160,.15);color:var(--success)">✓ PIN Set</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-field"><label>Full Name</label><input id="editName"></div>
+        <div class="detail-field"><label>Balance (₹)</label><input id="editBalance" type="number" step="0.01" min="0"></div>
+        <div class="detail-field"><label>UPI ID</label><input id="editUpi"></div>
+        <div class="detail-field"><label>Phone</label><input id="editPhone" readonly></div>
+        <div class="detail-field"><label>Refer Code</label><input id="editRefer" readonly></div>
+        <div class="detail-field"><label>Refer Count</label><input id="editReferCount" readonly></div>
+        <div class="detail-field full"><label>Profile Pic URL</label><input id="editPic" placeholder="https://..."></div>
+        <div class="detail-field full"><label>Password</label><input id="editPassword" type="password" placeholder="Leave empty to keep current"></div>
+      </div>
+      <!-- Transactions -->
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Recent Transactions</div>
+        <div id="modalTxns" style="max-height:200px;overflow-y:auto"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveUserChanges()"><i class="fa fa-floppy-disk"></i> Save Changes</button>
+        <button class="btn-cancel" onclick="closeModal('userModal')">Cancel</button>
+        <button class="btn-del-user" onclick="deleteUserFromModal()"><i class="fa fa-trash"></i></button>
+      </div>
+      <div id="modalMsg" style="font-size:13px;text-align:center;min-height:18px;margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLORE EDIT MODAL -->
+<div class="modal-bg" id="explModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Edit Explore Item</h3>
+      <button class="modal-close" onclick="closeModal('explModal')"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="img-prev-box" id="explEditImgBox"><img id="explEditImgPrev" alt=""><div class="ph"><i class="fa fa-image" style="font-size:28px"></i></div></div>
+      <div class="form-group"><label>Image URL</label><input id="explEditImgUrl" oninput="prevExplEditImg()"></div>
+      <div class="form-group"><label>Title</label><input id="explEditTitle"></div>
+      <div class="form-group"><label>Description</label><input id="explEditDesc"></div>
+      <div class="form-group"><label>Link</label><input id="explEditLink"></div>
+      <div class="form-group"><label>Tag</label><input id="explEditTag"></div>
+      <input type="hidden" id="explEditId">
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveExplEdit()"><i class="fa fa-floppy-disk"></i> Save</button>
+        <button class="btn-cancel" onclick="closeModal('explModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toastWrap"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+// ═══════════════════════════════
+// FIREBASE
+// ═══════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyC9h8kviR0enf8uxHUyWjHioNKTi",
+  authDomain: "payment-gateway-ca288.firebaseapp.com",
+  databaseURL: "https://payment-gateway-ca288-default-rtdb.firebaseio.com",
+  projectId: "payment-gateway-ca288",
+  storageBucket: "payment-gateway-ca288.firebasestorage.app",
+  messagingSenderId: "557853688180",
+  appId: "1:557853688180:web:b23f163ebda6ace7236c21",
+  measurementId: "G-044F741PMG"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// MASTER KEY for new admin creation (stored in Firebase)
+const MASTER_KEY_PATH = 'adminConfig/masterKey';
+const ADMINS_PATH = 'adminConfig/admins';
+
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+let currentAdmin = null;
+let allUsers = {};
+let allExplores = {};
+let allBanners = {};
+let currentEditUser = null;
+let notifType = 'global';
+let pieChart = null;
+let sortAsc = true;
+let currentPage = 'dashboard';
+
+// ═══════════════════════════════
+// SPLASH → AUTH
+// ═══════════════════════════════
+window.onload = async () => {
+  await firebase.auth().signInAnonymously().catch(()=>{});
+  loadAppIcon();
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('out');
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      const saved = localStorage.getItem('sxadmin');
+      if (saved) {
+        try {
+          currentAdmin = JSON.parse(saved);
+          launchApp();
+        } catch { showAuth(); }
+      } else { showAuth(); }
+    }, 600);
+  }, 2000);
+};
+
+async function loadAppIcon() {
+  const snap = await db.ref('appSettings/iconUrl').once('value').catch(()=>null);
+  const url = snap && snap.val();
+  if (url) {
+    ['splashIconImg','sbIconImg'].forEach(id => {
+      const img = document.getElementById(id);
+      if (!img) return;
+      img.onload = () => { img.style.display='block'; document.getElementById(id==='splashIconImg'?'splashIconFallback':'sbIconFallback').style.display='none'; };
+      img.src = url;
+    });
+  }
+}
+
+function showAuth() { document.getElementById('authWrap').classList.add('show'); }
+
+// ═══════════════════════════════
+// AUTH TABS
+// ═══════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('loginForm').style.display = tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register'?'block':'none';
+  document.getElementById('authErr').textContent = '';
+}
+
+// ═══════════════════════════════
+// LOGIN
+// ═══════════════════════════════
+async function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('authErr');
+  if (!user||!pass) { err.textContent='Fill all fields'; return; }
+  try {
+    const snap = await db.ref(ADMINS_PATH+'/'+user).once('value');
+    const data = snap.val();
+    if (!data) { err.textContent='Admin not found'; return; }
+    if (data.password !== btoa(pass)) { err.textContent='Wrong password'; return; }
+    currentAdmin = { username: user, ...data };
+    localStorage.setItem('sxadmin', JSON.stringify(currentAdmin));
+    document.getElementById('authWrap').classList.remove('show');
+    launchApp();
+  } catch(e) { err.textContent='Login failed: '+e.message; }
+}
+
+// ═══════════════════════════════
+// REGISTER
+// ═══════════════════════════════
+async function doRegister() {
+  const user = document.getElementById('regUser').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const key  = document.getElementById('regKey').value;
+  const err  = document.getElementById('authErr');
+  if (!user||!pass||!pass2||!key) { err.textContent='Fill all fields'; return; }
+  if (pass!==pass2) { err.textContent='Passwords do not match'; return; }
+  if (user.length<3) { err.textContent='Username too short'; return; }
+  try {
+    const masterSnap = await db.ref(MASTER_KEY_PATH).once('value');
+    let masterKey = masterSnap.val();
+    // First admin: set master key as the provided key
+    if (!masterKey) {
+      await db.ref(MASTER_KEY_PATH).set(btoa(key));
+      masterKey = btoa(key);
+    }
+    if (btoa(key)!==masterKey) { err.textContent='Wrong master key'; return; }
+    const existing = await db.ref(ADMINS_PATH+'/'+user).once('value');
+    if (existing.val()) { err.textContent='Username taken'; return; }
+    await db.ref(ADMINS_PATH+'/'+user).set({ password: btoa(pass), createdAt: new Date().toISOString() });
+    err.style.color='var(--success)';
+    err.textContent='✅ Admin created! Logging in...';
+    setTimeout(() => {
+      err.style.color='var(--danger)'; err.textContent='';
+      document.getElementById('loginUser').value = user;
+      document.getElementById('loginPass').value = pass;
+      switchAuthTab('login');
+    }, 1500);
+  } catch(e) { err.textContent='Failed: '+e.message; }
+}
+
+// ═══════════════════════════════
+// LAUNCH APP
+// ═══════════════════════════════
+function launchApp() {
+  document.getElementById('sbAdminAv').textContent = currentAdmin.username[0].toUpperCase();
+  document.getElementById('sbAdminName').textContent = currentAdmin.username;
+  document.getElementById('app').classList.add('show');
+  loadAppIcon();
+  listenData();
+  navTo('dashboard');
+}
+
+// ═══════════════════════════════
+// REALTIME DATA LISTENER
+// ═══════════════════════════════
+let allTransactions = {};
+
+function listenData() {
+  // Users
+  db.ref('users').on('value',
+    snap => {
+      allUsers = snap.val() || {};
+      const count = Object.keys(allUsers).length;
+      const badge = document.getElementById('userBadge');
+      if (badge) badge.textContent = count;
+      if (currentPage==='dashboard') renderDashboard();
+      if (currentPage==='users') renderUsers();
+    },
+    err => {
+      console.error('Users load error:', err.code);
+      toast('Users: ' + err.code, 'error');
+    }
+  );
+  // Transactions (separate node)
+  db.ref('transactions').on('value',
+    snap => {
+      allTransactions = snap.val() || {};
+      if (currentPage==='dashboard') renderDashboard();
+    },
+    err => console.warn('Transactions:', err.code)
+  );
+  // Explore items
+  db.ref('exploreItems').on('value',
+    snap => {
+      allExplores = snap.val() || {};
+      if (currentPage==='explore') renderExplore();
+    },
+    err => toast('Explore: ' + err.code, 'error')
+  );
+  // Promo slides / banners
+  db.ref('promoSlides').on('value',
+    snap => {
+      allBanners = snap.val() || {};
+      if (currentPage==='banner') renderBanners();
+    },
+    err => toast('Banners: ' + err.code, 'error')
+  );
+}
+
+// ═══════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sbOverlay');
+  if (window.innerWidth<=768) {
+    sb.classList.toggle('visible');
+    ov.classList.toggle('show');
+  } else {
+    sb.classList.toggle('hidden');
+    document.getElementById('main').classList.toggle('full');
+  }
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('visible');
+  document.getElementById('sbOverlay').classList.remove('show');
+}
+
+// ═══════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════
+const pageTitles = {dashboard:'Dashboard',users:'User Manager',explore:'Explore Manager',banner:'Banner Manager',notif:'Notifications',settings:'Settings'};
+function navTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>{ if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+page+"'")) i.classList.add('active'); });
+  document.getElementById('topbarTitle').textContent = pageTitles[page]||page;
+  if (window.innerWidth<=768) closeSidebar();
+  if (page==='dashboard') renderDashboard();
+  if (page==='users') renderUsers();
+  if (page==='explore') renderExplore();
+  if (page==='banner') renderBanners();
+  if (page==='settings') renderSettings();
+  if (page==='notif') renderNotifHistory();
+}
+function refreshCurrent() { navTo(currentPage); toast('Refreshed','success'); }
+
+// ═══════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════
+function renderDashboard() {
+  try {
+  const users = Object.values(allUsers);
+  const totalBal = users.reduce((s,u)=>s+(parseFloat(u.balance)||0),0);
+  let totalTxns=0, totalVol=0;
+  try {
+    Object.values(allTransactions).forEach(userTxns=>{
+      if (!userTxns || typeof userTxns !== 'object') return;
+      Object.values(userTxns).forEach(t=>{ if(t&&t.type==='debit'){totalTxns++;totalVol+=parseFloat(t.amount)||0;} });
+    });
+  } catch(e) {}
+  if (totalTxns===0) {
+    users.forEach(u=>{
+      const txns = Object.values(u.transactions||{});
+      txns.forEach(t=>{ if(t&&t.type==='debit'){totalTxns++;totalVol+=parseFloat(t.amount)||0;} });
+    });
+  }
+  const setEl = (id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  setEl('ds-users', users.length);
+  setEl('ds-txns', totalTxns);
+  setEl('ds-vol', '₹'+totalVol.toFixed(0));
+  setEl('ds-bal', '₹'+totalBal.toFixed(0));
+
+  // Quick user stats
+  const pinSet = users.filter(u=>u.pinSetup).length;
+  const withPic = users.filter(u=>u.profilePic).length;
+  document.getElementById('userQuickStats').innerHTML = [
+    {icon:'fa-key',color:'#FFD166',label:'PIN Setup',val:pinSet+' / '+users.length},
+    {icon:'fa-image',color:'#06D6A0',label:'Profile Pics',val:withPic+' / '+users.length},
+    {icon:'fa-arrow-right-arrow-left',color:'#7C5CFF',label:'Total Txns',val:totalTxns},
+    {icon:'fa-indian-rupee-sign',color:'#FF6584',label:'Volume Sent',val:'₹'+totalVol.toFixed(0)},
+  ].map(s=>`<div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg3);border-radius:12px">
+    <div style="width:36px;height:36px;border-radius:10px;background:${s.color}20;color:${s.color};display:flex;align-items:center;justify-content:center;font-size:16px;"><i class="fa ${s.icon}"></i></div>
+    <div style="flex:1"><div style="font-size:12px;color:var(--text2)">${s.label}</div></div>
+    <div style="font-size:15px;font-weight:800">${s.val}</div>
+  </div>`).join('');
+
+  // Pie chart — balance distribution
+  const top5 = users.sort((a,b)=>(b.balance||0)-(a.balance||0)).slice(0,5);
+  const labels = top5.map(u=>u.name||'User');
+  const data = top5.map(u=>parseFloat(u.balance)||0);
+  const ctx = document.getElementById('pieChart').getContext('2d');
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{data, backgroundColor:['#7C5CFF','#C471F5','#FF6584','#06D6A0','#FFD166'], borderWidth:0, hoverOffset:8}] },
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ color:'#9AA3C8', font:{size:11} } } }, cutout:'68%' }
+  });
+
+  // Recent users
+  const recent = [...users].slice(-5).reverse();
+  document.getElementById('ds-recent-users').innerHTML = recent.length
+    ? recent.map(u=>`<div class="txn-row">
+        <div class="user-av" style="width:40px;height:40px;font-size:15px;">${u.profilePic?`<img src="${u.profilePic}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:u.name?u.name[0].toUpperCase():'U'}</div>
+        <div class="txn-info"><div class="txn-peer">${u.name||'User'}</div><div class="txn-date">${u.upiId||''}@sovitx</div></div>
+        <div style="font-size:14px;font-weight:700">₹${parseFloat(u.balance||0).toFixed(0)}</div>
+      </div>`).join('')
+    : '<div class="empty-state"><i class="fa fa-users"></i><h3>No users yet</h3></div>';
+  } catch(dashErr) { console.error('Dashboard render error:', dashErr); }
+}
+
+// ═══════════════════════════════
+// USER MANAGER
+// ═══════════════════════════════
+function renderUsers(filterStr='') {
+  try {
+  const q = (filterStr||document.getElementById('userSearch')?.value||'').toLowerCase();
+  // allUsers might be empty — show loading state
+  const usersGridEl = document.getElementById('usersGrid');
+  if (!usersGridEl) return;
+  if (!Object.keys(allUsers).length) {
+    usersGridEl.innerHTML='<div class="empty-state" style="grid-column:span 3"><i class="fa fa-users"></i><h3>No users yet</h3><p>Users will appear here once they sign up</p></div>';
+    return;
+  }
+  let entries = Object.entries(allUsers);
+  if (q) entries = entries.filter(([ph,u])=>
+    (u.name||'').toLowerCase().includes(q) ||
+    ph.includes(q) ||
+    (u.upiId||'').toLowerCase().includes(q)
+  );
+  entries.sort((a,b)=> sortAsc ? (a[1].name||'').localeCompare(b[1].name||'') : (b[1].name||'').localeCompare(a[1].name||''));
+  const grid = document.getElementById('usersGrid');
+  if (!grid) return;
+  if (!entries.length) {
+    grid.innerHTML='<div class="empty-state" style="grid-column:span 3"><i class="fa fa-users"></i><h3>No users found</h3></div>';
+    return;
+  }
+  grid.innerHTML = entries.map(([ph,u])=>{
+    const userTxns = allTransactions[ph] || u.transactions || {};
+    const txnCount = Object.keys(userTxns).length;
+    const colors=['#7C5CFF','#06D6A0','#FF6584','#FFD166','#0099FF'];
+    const color = colors[(u.name||'U').charCodeAt(0)%colors.length];
+    return `<div class="user-card" onclick="openUserModal('${ph}')">
+      <div class="user-card-top">
+        <div class="user-av" style="background:${u.profilePic?'var(--bg4)':color}">${u.profilePic?`<img src="${u.profilePic}">`:( u.name?u.name[0].toUpperCase():'U')}</div>
+        <div style="flex:1;min-width:0">
+          <div class="user-card-name">${u.name||'User'}</div>
+          <div class="user-card-phone">${ph}</div>
+        </div>
+        ${u.pinSetup?'<span style="font-size:10px;background:rgba(6,214,160,.15);color:var(--success);padding:2px 7px;border-radius:20px;font-weight:700">✓ PIN</span>':''}
+      </div>
+      <div class="user-card-stats">
+        <div class="user-stat-chip"><div class="v">₹${parseFloat(u.balance||0).toFixed(0)}</div><div class="l">Balance</div></div>
+        <div class="user-stat-chip"><div class="v">${txnCount}</div><div class="l">Txns</div></div>
+        <div class="user-stat-chip"><div class="v">${u.referCount||0}</div><div class="l">Refers</div></div>
+      </div>
+      <button class="user-view-btn">View Details</button>
+    </div>`;
+  }).join('');
+  } catch(renderErr) { console.error('renderUsers error:', renderErr); }
+}
+
+function filterUsers() { renderUsers(); }
+function sortUsers() { sortAsc=!sortAsc; renderUsers(); toast('Sorted '+(sortAsc?'A→Z':'Z→A'),'success'); }
+
+// ─── USER MODAL ───
+async function openUserModal(phone) {
+  const u = allUsers[phone];
+  if (!u) { toast('User not found', 'error'); return; }
+  try {
+  currentEditUser = phone;
+
+  // Avatar
+  const av = document.getElementById('modalUserAv');
+  av.innerHTML = u.profilePic ? `<img src="${u.profilePic}" style="width:100%;height:100%;object-fit:cover;">` : (u.name?u.name[0].toUpperCase():'U');
+
+  document.getElementById('modalUserName').textContent = u.name||'User';
+  document.getElementById('modalUserUpi').textContent = (u.upiId||'')+'@sovitx';
+  document.getElementById('modalPinBadge').style.display = u.pinSetup?'inline':'none';
+
+  // Fields
+  document.getElementById('editName').value = u.name||'';
+  document.getElementById('editBalance').value = u.balance||0;
+  document.getElementById('editUpi').value = u.upiId||'';
+  document.getElementById('editPhone').value = phone;
+  document.getElementById('editRefer').value = u.referralCode||'';
+  document.getElementById('editReferCount').value = u.referCount||0;
+  document.getElementById('editPic').value = u.profilePic||'';
+  document.getElementById('editPassword').value = '';
+  document.getElementById('modalMsg').textContent = '';
+
+  // Transactions
+  const rawTxns = allTransactions[phone] || u.transactions || {};
+  const txns = Object.values(rawTxns).reverse().slice(0,8);
+  document.getElementById('modalTxns').innerHTML = txns.length
+    ? txns.map(t=>`<div class="txn-row">
+        <div class="txn-icon ${t.type}"><i class="fa fa-arrow-${t.type==='debit'?'up':'down'}-right"></i></div>
+        <div class="txn-info">
+          <div class="txn-peer">${t.type==='debit'?t.to:t.from}</div>
+          <div class="txn-date">${new Date(t.timestamp).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</div>
+          <div class="txn-utr">UTR: ${t.utr||''}</div>
+        </div>
+        <div class="txn-amount ${t.type}">${t.type==='debit'?'-':'+'} ₹${parseFloat(t.amount).toFixed(2)}</div>
+      </div>`).join('')
+    : '<div style="text-align:center;color:var(--text2);padding:20px;font-size:13px;">No transactions yet</div>';
+
+  openModal('userModal');
+  } catch(e) { console.error('userModal err:', e); toast('Error loading user','error'); }
+}
+
+async function saveUserChanges() {
+  const ph = currentEditUser;
+  const name = document.getElementById('editName').value.trim();
+  const bal  = parseFloat(document.getElementById('editBalance').value);
+  const upi  = document.getElementById('editUpi').value.trim();
+  const pic  = document.getElementById('editPic').value.trim();
+  const pass = document.getElementById('editPassword').value;
+  const msg  = document.getElementById('modalMsg');
+  if (!name||!upi) { msg.style.color='var(--danger)'; msg.textContent='Name and UPI required'; return; }
+  const updates = { name, balance: isNaN(bal)?0:bal, upiId: upi, profilePic: pic };
+  if (pass) updates.password = pass;
+  try {
+    await db.ref('users/'+ph).update(updates);
+    msg.style.color='var(--success)'; msg.textContent='✅ Saved!';
+    setTimeout(()=>closeModal('userModal'),1200);
+    toast('User updated','success');
+  } catch(e) { msg.style.color='var(--danger)'; msg.textContent='Failed: '+e.message; }
+}
+
+async function deleteUserFromModal() {
+  const ph = currentEditUser;
+  const u = allUsers[ph];
+  if (!confirm(`Delete "${u?.name||ph}"?\n\nThis will permanently delete:\n• User account\n• All transactions\n\nCannot be undone!`)) return;
+  try {
+    await db.ref('users/'+ph).remove();
+    closeModal('userModal');
+    toast('User deleted','success');
+  } catch(e) { toast('Delete failed','error'); }
+}
+
+// ═══════════════════════════════
+// EXPLORE MANAGER
+// ═══════════════════════════════
+function prevExplImg() {
+  const url = document.getElementById('explImgUrl').value.trim();
+  const box = document.getElementById('explImgBox');
+  const img = document.getElementById('explImgPrev');
+  if (!url) { box.classList.remove('loaded'); return; }
+  img.onload = ()=>box.classList.add('loaded');
+  img.onerror = ()=>box.classList.remove('loaded');
+  img.src = url;
+}
+
+function pickExplTag(el,tag) {
+  document.querySelectorAll('.expl-tag-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('explTag').value = tag;
+}
+
+async function addExploreItem() {
+  const title = document.getElementById('explTitle').value.trim();
+  const imgUrl= document.getElementById('explImgUrl').value.trim();
+  const desc  = document.getElementById('explDesc').value.trim();
+  const link  = document.getElementById('explLink').value.trim();
+  const tag   = document.getElementById('explTag').value.trim()||'General';
+  if (!title) { toast('Title required','error'); return; }
+  const btn = document.getElementById('explAddBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spin"></div> Adding...';
+  try {
+    await db.ref('exploreItems').push({ title, imageUrl:imgUrl, description:desc, link, tag, hidden:false, order:Date.now(), createdAt:new Date().toISOString() });
+    toast('Item added!','success');
+    ['explTitle','explImgUrl','explDesc','explLink','explTag'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('explImgBox').classList.remove('loaded');
+    document.querySelectorAll('.expl-tag-chip').forEach(c=>c.classList.remove('sel'));
+    // Close form after add
+    document.getElementById('explAddPanel').style.display='none';
+    document.getElementById('explFormIcon').className='fa fa-plus';
+    document.getElementById('explFormBtnTxt').textContent='Add New';
+  } catch(e) { toast('Failed: '+e.message,'error'); }
+  btn.disabled=false; btn.innerHTML='<i class="fa fa-plus"></i> Add Item';
+}
+
+function filterExplore() { renderExplore(); }
+
+function renderExplore() {
+  const q = (document.getElementById('explSearch')?.value||'').toLowerCase();
+  let entries = Object.entries(allExplores);
+  if (q) entries = entries.filter(([,v])=>(v.title||'').toLowerCase().includes(q)||(v.tag||'').toLowerCase().includes(q));
+  document.getElementById('explCount').textContent = entries.length;
+  const list = document.getElementById('exploreList');
+  if (!list) return;
+  if (!entries.length) { list.innerHTML='<div class="empty-state"><i class="fa fa-compass"></i><h3>No items</h3></div>'; return; }
+  list.innerHTML = entries.map(([id,item])=>`
+    <div class="explore-row">
+      <div class="explore-thumb">
+        ${item.imageUrl?`<img src="${item.imageUrl}" onerror="this.style.display='none'">` : '<i class="fa fa-image"></i>'}
+      </div>
+      <div class="explore-info">
+        <div class="explore-title">${item.title}</div>
+        ${item.tag?`<span class="explore-tag">${item.tag}</span>`:''}
+      </div>
+      <div class="explore-actions">
+        <button class="act-btn btn-toggle-vis ${item.hidden?'off':''}" onclick="toggleExpl('${id}',${item.hidden})">
+          <i class="fa fa-${item.hidden?'eye':'eye-slash'}"></i>
+        </button>
+        <button class="act-btn btn-edit" onclick="openExplEdit('${id}')"><i class="fa fa-pen"></i></button>
+        <button class="act-btn btn-delete" onclick="deleteExpl('${id}','${(item.title||'').replace(/'/g,"\\'")}')"><i class="fa fa-trash"></i></button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleExpl(id,hidden) {
+  await db.ref('exploreItems/'+id+'/hidden').set(!hidden);
+  toast(hidden?'Item visible':'Item hidden','success');
+}
+async function deleteExpl(id,title) {
+  if (!confirm('Delete "'+title+'"?')) return;
+  await db.ref('exploreItems/'+id).remove();
+  toast('Deleted','success');
+}
+function openExplEdit(id) {
+  const item = allExplores[id];
+  if (!item) return;
+  document.getElementById('explEditId').value = id;
+  document.getElementById('explEditTitle').value = item.title||'';
+  document.getElementById('explEditDesc').value = item.description||'';
+  document.getElementById('explEditImgUrl').value = item.imageUrl||'';
+  document.getElementById('explEditLink').value = item.link||'';
+  document.getElementById('explEditTag').value = item.tag||'';
+  prevExplEditImg();
+  openModal('explModal');
+}
+function prevExplEditImg() {
+  const url = document.getElementById('explEditImgUrl').value.trim();
+  const box = document.getElementById('explEditImgBox');
+  const img = document.getElementById('explEditImgPrev');
+  if (!url) { box.classList.remove('loaded'); return; }
+  img.onload=()=>box.classList.add('loaded');
+  img.onerror=()=>box.classList.remove('loaded');
+  img.src=url;
+}
+async function saveExplEdit() {
+  const id = document.getElementById('explEditId').value;
+  await db.ref('exploreItems/'+id).update({
+    title: document.getElementById('explEditTitle').value.trim(),
+    description: document.getElementById('explEditDesc').value.trim(),
+    imageUrl: document.getElementById('explEditImgUrl').value.trim(),
+    link: document.getElementById('explEditLink').value.trim(),
+    tag: document.getElementById('explEditTag').value.trim(),
+    updatedAt: new Date().toISOString()
+  });
+  closeModal('explModal');
+  toast('Saved!','success');
+}
+
+// TAG CHIP STYLE
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.expl-tag-chip').forEach(c=>{
+    c.style.cssText='padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;';
+  });
+});
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('expl-tag-chip')&&e.target.classList.contains('sel')){
+    e.target.style.background='var(--p)';e.target.style.color='white';e.target.style.borderColor='var(--p)';
+  }
+});
+
+// ═══════════════════════════════
+// BANNER MANAGER
+// ═══════════════════════════════
+function prevBannerImg() {
+  const url = document.getElementById('bannerImgUrl').value.trim();
+  const box = document.getElementById('bannerImgBox');
+  const img = document.getElementById('bannerImgPrev');
+  if (!url) { box.classList.remove('loaded'); return; }
+  img.onload=()=>box.classList.add('loaded');
+  img.onerror=()=>box.classList.remove('loaded');
+  img.src=url;
+}
+
+async function addBanner() {
+  const url = document.getElementById('bannerImgUrl').value.trim();
+  const title = document.getElementById('bannerTitle').value.trim()||'Banner';
+  const link = document.getElementById('bannerLink').value.trim();
+  if (!url) { toast('Image URL required','error'); return; }
+  const btn = document.getElementById('bannerAddBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spin"></div> Adding...';
+  try {
+    await db.ref('promoSlides').push({ imageUrl:url, title, link, hidden:false, order:Object.keys(allBanners).length, createdAt:new Date().toISOString() });
+    toast('Banner added!','success');
+    ['bannerImgUrl','bannerTitle','bannerLink'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('bannerImgBox').classList.remove('loaded');
+    // Close form
+    document.getElementById('bannerAddPanel').style.display='none';
+    document.getElementById('bannerFormIcon').className='fa fa-plus';
+    document.getElementById('bannerFormBtnTxt').textContent='Add New';
+  } catch(e) { toast('Failed','error'); }
+  btn.disabled=false; btn.innerHTML='<i class="fa fa-plus"></i> Add Banner';
+}
+
+function renderBanners() {
+  const entries = Object.entries(allBanners).sort((a,b)=>(a[1].order??99)-(b[1].order??99));
+  document.getElementById('bannerCount').textContent = entries.length;
+  const grid = document.getElementById('bannerGrid');
+  if (!grid) return;
+  if (!entries.length) { grid.innerHTML='<div class="empty-state"><i class="fa fa-images"></i><h3>No banners</h3></div>'; return; }
+  grid.innerHTML = entries.map(([id,b],idx)=>`
+    <div class="banner-row">
+      <div class="banner-thumb">
+        ${b.imageUrl?`<img src="${b.imageUrl}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="no-img" style="display:none"><i class="fa fa-image"></i></div>`:'<div class="no-img"><i class="fa fa-image"></i></div>'}
+        <div class="banner-num">#${idx+1}</div>
+        ${b.hidden?'<div class="banner-hidden-badge">HIDDEN</div>':''}
+      </div>
+      <div class="banner-body">
+        <div class="banner-info">
+          <div class="banner-title">${b.title||'Untitled'}</div>
+          <div class="banner-link">${b.link||'No link'}</div>
+        </div>
+        <div class="banner-actions">
+          <button class="act-btn" onclick="moveBanner('${id}',${idx},-1)" ${idx===0?'disabled style="opacity:.3"':''}><i class="fa fa-arrow-up"></i></button>
+          <button class="act-btn" onclick="moveBanner('${id}',${idx},1)" ${idx===entries.length-1?'disabled style="opacity:.3"':''}><i class="fa fa-arrow-down"></i></button>
+          <button class="act-btn btn-toggle-vis ${b.hidden?'off':''}" onclick="toggleBanner('${id}',${b.hidden})"><i class="fa fa-${b.hidden?'eye':'eye-slash'}"></i></button>
+          <button class="act-btn btn-delete" onclick="deleteBanner('${id}','${(b.title||'banner').replace(/'/g,"\\'")}')"><i class="fa fa-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleBanner(id,hidden) { await db.ref('promoSlides/'+id+'/hidden').set(!hidden); toast(hidden?'Banner visible':'Banner hidden','success'); }
+async function deleteBanner(id,title) {
+  if (!confirm('Delete "'+title+'"?')) return;
+  await db.ref('promoSlides/'+id).remove();
+  toast('Deleted','success');
+}
+async function moveBanner(id,idx,dir) {
+  const entries = Object.entries(allBanners).sort((a,b)=>(a[1].order??99)-(b[1].order??99));
+  const swapIdx = idx+dir;
+  if (swapIdx<0||swapIdx>=entries.length) return;
+  const swapId = entries[swapIdx][0];
+  await db.ref('promoSlides/'+id+'/order').set(swapIdx);
+  await db.ref('promoSlides/'+swapId+'/order').set(idx);
+  toast(dir<0?'Moved up':'Moved down','success');
+}
+
+// ═══════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════
+function setNotifType(type) {
+  notifType = type;
+  document.getElementById('notifGlobalBtn').classList.toggle('active', type==='global');
+  document.getElementById('notifPersonalBtn').classList.toggle('active', type==='personal');
+  document.getElementById('notifTargetWrap').style.display = type==='personal'?'block':'none';
+}
+
+async function sendNotif() {
+  const title = document.getElementById('notifTitle').value.trim();
+  const msg   = document.getElementById('notifMsg').value.trim();
+  const imgUrl= document.getElementById('notifImgUrl').value.trim();
+  const action= document.getElementById('notifAction').value.trim();
+  const target= document.getElementById('notifTarget').value.trim();
+  if (!title||!msg) { toast('Title and message required','error'); return; }
+  const btn = document.getElementById('notifSendBtn');
+  btn.disabled=true; btn.innerHTML='<div class="spin"></div> Sending...';
+  const notifData = { title, message:msg, imageUrl:imgUrl, actionUrl:action, timestamp:new Date().toISOString(), read:false };
+  try {
+    if (notifType==='global') {
+      const phones = Object.keys(allUsers);
+      await Promise.all(phones.map(ph=>db.ref('notifications/'+ph).push(notifData)));
+      toast('Sent to '+phones.length+' users!','success');
+    } else {
+      const ph = Object.keys(allUsers).find(p=>{
+        const u=allUsers[p];
+        return p===target||(u.upiId||'').toLowerCase()===target.toLowerCase()||(u.name||'').toLowerCase()===target.toLowerCase();
+      });
+      if (!ph) { toast('User not found','error'); btn.disabled=false; btn.innerHTML='<i class="fa fa-paper-plane"></i> Send Notification'; return; }
+      await db.ref('notifications/'+ph).push(notifData);
+      toast('Sent to '+allUsers[ph].name+'!','success');
+    }
+    // Save to history
+    await db.ref('adminConfig/notifHistory').push({ ...notifData, type:notifType, sentBy:currentAdmin.username });
+    ['notifTitle','notifMsg','notifImgUrl','notifAction','notifTarget'].forEach(id=>document.getElementById(id).value='');
+    renderNotifHistory();
+  } catch(e) { toast('Failed: '+e.message,'error'); }
+  btn.disabled=false; btn.innerHTML='<i class="fa fa-paper-plane"></i> Send Notification';
+}
+
+async function renderNotifHistory() {
+  const snap = await db.ref('adminConfig/notifHistory').limitToLast(10).once('value');
+  const data = snap.val()||{};
+  const entries = Object.values(data).reverse();
+  const el = document.getElementById('notifHistory');
+  if (!el) return;
+  el.innerHTML = entries.length ? entries.map(n=>`
+    <div style="background:var(--bg3);border-radius:12px;padding:12px;border:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:3px">${n.title}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:4px">${n.message}</div>
+      <div style="display:flex;gap:8px">
+        <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${n.type==='global'?'rgba(124,92,255,.15)':'rgba(6,214,160,.15)'};color:${n.type==='global'?'var(--p)':'var(--success)'}">
+          ${n.type==='global'?'Global':'Personal'}
+        </span>
+        <span style="font-size:10px;color:var(--muted)">${new Date(n.timestamp).toLocaleDateString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+    </div>
+  `).join('') : '<div style="text-align:center;color:var(--text2);padding:30px;font-size:13px">No notifications sent yet</div>';
+}
+
+// ═══════════════════════════════
+// SETTINGS
+// ═══════════════════════════════
+const SETTINGS_FIELDS = [
+  { key:'appName', label:'App Name', icon:'fa-tag', iconBg:'#7C5CFF', desc:'Shown on splash & auth screens', type:'text', placeholder:'SX Pay' },
+  { key:'iconUrl', label:'App Icon URL', icon:'fa-image', iconBg:'#06D6A0', desc:'Splash + sidebar icon (square image URL)', type:'url', placeholder:'https://...' },
+  { key:'upiSuffix', label:'UPI Suffix', icon:'fa-at', iconBg:'#0099FF', desc:'The @tag after UPI IDs (e.g. sovitx)', type:'text', placeholder:'sovitx' },
+  { key:'welcomeBonus', label:'Welcome Bonus (₹)', icon:'fa-gift', iconBg:'#FFD166', desc:'Balance given to new users on signup', type:'number', placeholder:'100' },
+  { key:'referBonus', label:'Referral Bonus (₹)', icon:'fa-user-plus', iconBg:'#C471F5', desc:'Bonus per successful referral', type:'number', placeholder:'50' },
+  { key:'minTransfer', label:'Min Transfer (₹)', icon:'fa-arrow-right-arrow-left', iconBg:'#FF6584', desc:'Minimum transfer amount allowed', type:'number', placeholder:'1' },
+  { key:'maxTransfer', label:'Max Transfer (₹)', icon:'fa-arrow-right-arrow-left', iconBg:'#FF6584', desc:'Maximum transfer amount per transaction', type:'number', placeholder:'10000' },
+  { key:'supportLink', label:'Support Link', icon:'fa-headset', iconBg:'#06D6A0', desc:'Customer support URL or Telegram link', type:'url', placeholder:'https://t.me/...' },
+];
+
+async function renderSettings() {
+  const snap = await db.ref('appSettings').once('value');
+  const settings = snap.val()||{};
+  const container = document.getElementById('settingsRows');
+  container.innerHTML = SETTINGS_FIELDS.map(f=>`
+    <div class="setting-row">
+      <div class="setting-icon" style="background:${f.iconBg}20;color:${f.iconBg}"><i class="fa ${f.icon}"></i></div>
+      <div class="setting-info"><h4>${f.label}</h4><p>${f.desc}</p></div>
+      <input class="setting-input" id="setting-${f.key}" type="${f.type}" value="${settings[f.key]||''}" placeholder="${f.placeholder}">
+      <button class="setting-save-btn" onclick="saveSetting('${f.key}')">Save</button>
+    </div>
+  `).join('');
+}
+
+async function saveSetting(key) {
+  const val = document.getElementById('setting-'+key).value.trim();
+  await db.ref('appSettings/'+key).set(val);
+  toast(key+' saved!','success');
+  if (key==='iconUrl') loadAppIcon();
+}
+
+// ═══════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll && document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); });
+
+// ═══════════════════════════════
+// TOAST
+// ═══════════════════════════════
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  const icons = { success:'fa-circle-check', error:'fa-circle-xmark', warn:'fa-triangle-exclamation' };
+  t.className='toast '+type;
+  t.innerHTML=`<i class="fa ${icons[type]||icons.success}"></i> ${msg}`;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// ─── TOGGLE ADD PANELS ───
+function toggleExplForm() {
+  const panel = document.getElementById('explAddPanel');
+  const icon = document.getElementById('explFormIcon');
+  const txt = document.getElementById('explFormBtnTxt');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  icon.className = open ? 'fa fa-xmark' : 'fa fa-plus';
+  txt.textContent = open ? 'Close' : 'Add New';
+  if (open) panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleBannerForm() {
+  const panel = document.getElementById('bannerAddPanel');
+  const icon = document.getElementById('bannerFormIcon');
+  const txt = document.getElementById('bannerFormBtnTxt');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  icon.className = open ? 'fa fa-xmark' : 'fa fa-plus';
+  txt.textContent = open ? 'Close' : 'Add New';
+  if (open) panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ═══════════════════════════════
+// LOGOUT
+// ═══════════════════════════════
+function doLogout() {
+  if (!confirm('Logout?')) return;
+  localStorage.removeItem('sxadmin');
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('authWrap').classList.add('show');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  toast('Logged out','success');
+}
+
+// ─── Enter key support ───
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('loginForm').style.display!=='none' && document.getElementById('authWrap').classList.contains('show')) doLogin();
+  }
+});
+</script>
+</body>
+</html>
